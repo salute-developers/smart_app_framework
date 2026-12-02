@@ -104,32 +104,58 @@ class AIOHttpMainLoop(BaseHttpMainLoop):
 
     async def handle_message(self, message: SmartAppFromMessage) -> tuple[int, str, SmartAppToMessage]:
         if not message.validate():
-            answer = SmartAppToMessage(
-                self.BAD_REQUEST_COMMAND, message=message, request=None, masking_fields=self.masking_fields)
-            code = 400
-            log(f"OUTGOING DATA: {answer.masked_value} with code: {code}",
-                params={log_const.KEY_NAME: "outgoing_policy_message", "msg_id": message.incremental_id})
+            try:
+                answer = SmartAppToMessage(
+                    self.BAD_REQUEST_COMMAND, message=message, request=None, masking_fields=self.masking_fields)
+                code = 400
+                log(f"OUTGOING DATA: {answer.masked_value} with code: {code}",
+                    params={log_const.KEY_NAME: "outgoing_policy_message", "msg_id": message.incremental_id})
+            except Exception:
+                monitoring.counter_req_in_error(self.app_name, "invalid", "")
+                raise
+            # лейблы из невалидного payload не берем - это кардинальность метрик
+            monitoring.counter_req_in_error(self.app_name, "invalid", "")
             return code, "BAD REQUEST", answer
 
-        answer, stats, user = await self.process_message(message)
+        try:
+            answer, stats, user = await self.process_message(message)
+        except (Exception, asyncio.CancelledError):
+            monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+            raise
         if not answer:
             answer = SmartAppToMessage(
                 self.NO_ANSWER_COMMAND, message=message, request=None, masking_fields=self.masking_fields)
             code = 204
-            log(f"OUTGOING DATA: {answer.masked_value} with code: {code}",
-                params={log_const.KEY_NAME: "outgoing_policy_message"}, user=user)
-            monitoring.counter_outgoing(self.app_name, answer.command.name, answer.command, user)
+            try:
+                self._ensure_serializable(answer)
+                log(f"OUTGOING DATA: {answer.masked_value} with code: {code}",
+                    params={log_const.KEY_NAME: "outgoing_policy_message"}, user=user)
+                monitoring.counter_outgoing(self.app_name, answer.command.name, answer.command, user)
+            except (Exception, asyncio.CancelledError):
+                monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+                raise
+            monitoring.counter_req_in_success(self.app_name, *self._req_in_labels(message))
             return code, "NO CONTENT", answer
 
-        answer_message = SmartAppToMessage(
-            answer, message, request=None, validators=self.to_msg_validators, masking_fields=self.masking_fields
-        )
+        try:
+            answer_message = SmartAppToMessage(
+                answer, message, request=None, validators=self.to_msg_validators, masking_fields=self.masking_fields
+            )
+        except (Exception, asyncio.CancelledError):
+            monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+            raise
         if answer_message.validate():
             code = 200
-            log_answer = str(answer_message.masked_value).replace("%", "%%")
-            log(f"OUTGOING DATA: {log_answer} with code: {code}",
-                params={log_const.KEY_NAME: "outgoing_policy_message"}, user=user)
-            monitoring.counter_outgoing(self.app_name, answer_message.command.name, answer_message.command, user)
+            try:
+                self._ensure_serializable(answer_message)
+                log_answer = str(answer_message.masked_value).replace("%", "%%")
+                log(f"OUTGOING DATA: {log_answer} with code: {code}",
+                    params={log_const.KEY_NAME: "outgoing_policy_message"}, user=user)
+                monitoring.counter_outgoing(self.app_name, answer_message.command.name, answer_message.command, user)
+            except (Exception, asyncio.CancelledError):
+                monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+                raise
+            monitoring.counter_req_in_success(self.app_name, *self._req_in_labels(message))
             return code, "OK", answer_message
         else:
             code = 500
@@ -138,6 +164,7 @@ class AIOHttpMainLoop(BaseHttpMainLoop):
             log(f"OUTGOING DATA: {answer.masked_value} with code: {code}",
                 params={log_const.KEY_NAME: "outgoing_policy_message"}, user=user)
             monitoring.counter_outgoing(self.app_name, answer.command.name, answer.command, user)
+            monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
             return code, "BAD ANSWER", answer
 
     async def process_message(self, message: SmartAppFromMessage, *args, **kwargs):
@@ -194,10 +221,14 @@ class AIOHttpMainLoop(BaseHttpMainLoop):
         )
 
     async def iterate(self, request: aiohttp.web.Request):
-        headers = self._get_headers(request.headers)
-        body = await request.text()
-        message = SmartAppFromMessage(json.loads(body), headers=headers, headers_required=False,
-                                      validators=self.from_msg_validators, masking_fields=self.masking_fields)
+        try:
+            headers = self._get_headers(request.headers)
+            body = await request.text()
+            message = SmartAppFromMessage(json.loads(body), headers=headers, headers_required=False,
+                                          validators=self.from_msg_validators, masking_fields=self.masking_fields)
+        except (Exception, asyncio.CancelledError):
+            monitoring.counter_req_in_error(self.app_name, "invalid", "")
+            raise
 
         status, reason, answer = await self.handle_message(message)
 

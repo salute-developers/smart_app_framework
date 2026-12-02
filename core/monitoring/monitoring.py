@@ -1,14 +1,43 @@
+import asyncio
+import functools
+import inspect
 import re
+from http import HTTPStatus
 
 from core.logging.logger_constants import KEY_NAME
 from core.logging.logger_utils import log
 
 from prometheus_client import Counter, Histogram, REGISTRY
 
+# метрики обязательного реестра доступности: 3/5 - входящие вызовы, 4/6 - исходящие
+REQ_IN_SUCCESS = "req_in_success"
+REQ_IN_ERROR = "req_in_error"
+REQ_OUT_SUCCESS = "req_out_success"
+REQ_OUT_ERROR = "req_out_error"
+
 
 def _filter_monitoring_msg(msg):
     msg = msg.replace("-", ":")
     return msg
+
+
+_app_name_fallback_warned = False
+
+
+def resolve_app_name(app_name=None):
+    """Определяет имя приложения для имени метрики: явное или из конфигурации приложения."""
+    global _app_name_fallback_warned
+    if app_name:
+        return app_name
+    from smart_kit.configs import get_app_config
+    try:
+        return get_app_config().APP_NAME or "unknown"
+    except Exception:
+        if not _app_name_fallback_warned:
+            _app_name_fallback_warned = True
+            log("app config unavailable, using \"unknown\" in metric names",
+                params={KEY_NAME: "monitoring_app_name_fallback"}, level="ERROR")
+        return "unknown"
 
 
 class MetricDisabled(ValueError):
@@ -106,21 +135,56 @@ class Monitoring:
 
     @silence_it
     def init_metrics(self, app_name):
-        self._get_or_create_counter(_filter_monitoring_msg(f"{app_name}_load_error"), "Load user data error")
-        self._get_or_create_counter(_filter_monitoring_msg(f"{app_name}_save_error"), "Save user data error")
-        self._get_or_create_counter(_filter_monitoring_msg(f"{app_name}_save_collision"),
-                                    "Save user data collision")
-        self._get_or_create_counter(_filter_monitoring_msg(f"{app_name}_save_collision_tries_left"),
-                                    "Save user data collision all retries left.")
-        self._get_or_create_counter(_filter_monitoring_msg(f"{app_name}_exception"), "Exception in run-time.")
-        self._get_or_create_counter(_filter_monitoring_msg(f"{app_name}_invalid_message"),
-                                    "Incoming message validation error.")
+        app_name = resolve_app_name(app_name)
+        counter_families = [
+            (_filter_monitoring_msg(f"{app_name}_load_error"), "Load user data error", ()),
+            (_filter_monitoring_msg(f"{app_name}_save_error"), "Save user data error", ()),
+            (_filter_monitoring_msg(f"{app_name}_save_collision"), "Save user data collision", ()),
+            (_filter_monitoring_msg(f"{app_name}_save_collision_tries_left"),
+             "Save user data collision all retries left.", ()),
+            (_filter_monitoring_msg(f"{app_name}_exception"), "Exception in run-time.", ()),
+            (_filter_monitoring_msg(f"{app_name}_invalid_message"), "Incoming message validation error.", ()),
+            (_filter_monitoring_msg(f"{app_name}_{REQ_IN_SUCCESS}"),
+             "Count of successfully processed incoming requests", ('message_name', 'channel')),
+            (_filter_monitoring_msg(f"{app_name}_{REQ_IN_ERROR}"),
+             "Count of incoming requests finished with error", ('message_name', 'channel')),
+            (_filter_monitoring_msg(f"{app_name}_{REQ_OUT_SUCCESS}"),
+             "Count of successful outgoing requests to other services", ['integration_name']),
+            (_filter_monitoring_msg(f"{app_name}_{REQ_OUT_ERROR}"),
+             "Count of outgoing requests to other services finished with error", ['integration_name']),
+            (_filter_monitoring_msg(f"{app_name}_req_out_retry"),
+             "Count of retried outgoing requests to other services", ['integration_name', 'reason']),
+            (_filter_monitoring_msg(f"{app_name}_http_error"),
+             "Outgoing HTTP call errors by class", ['integration_name', 'error_type']),
+        ]
+        # отключенная regex-метрика не должна обрывать пред-создание остальных
+        for name, descr, labels in counter_families:
+            try:
+                self._get_or_create_counter(name, descr, labels)
+            except MetricDisabled:
+                pass
+        try:
+            self._get_or_create_histogram_metric(_filter_monitoring_msg(f"{app_name}_http_response_time"),
+                                                 "Outgoing HTTP attempt duration, secs",
+                                                 ['integration_name'])
+        except MetricDisabled:
+            pass
 
     def _get_or_create_counter(self, monitoring_msg, descr, labels=()):
-        counter = monitoring.get_counter(monitoring_msg, descr, labels)
+        counter = self.get_counter(monitoring_msg, descr, labels)
         if counter is None:
             raise MetricDisabled('counter disabled')
         return counter
+
+    def _get_or_create_histogram_metric(self, monitoring_msg, descr, labels=()):
+        # имя намеренно не _get_or_create_histogram: у подклассов Monitoring в навыках
+        # (music-app) он есть, с другой сигнатурой
+        if not self.check_enabled(monitoring_msg):
+            raise MetricDisabled('histogram disabled')
+        histograms = self._monitoring_items[self.HISTOGRAM]
+        if not histograms.get(monitoring_msg):
+            histograms[monitoring_msg] = Histogram(monitoring_msg, descr, labels, buckets=self.buckets)
+        return histograms[monitoring_msg]
 
     @silence_it
     def counter_incoming(self, app_name, message_name, handler, user, app_info=None):
@@ -211,6 +275,118 @@ class Monitoring:
         monitoring_msg = f"{app_name}_invalid_message"
         c = self._get_or_create_counter(_filter_monitoring_msg(monitoring_msg), "Incoming message validation error.")
         c.inc()
+
+    @silence_it
+    def counter_req_in_success(self, app_name, message_name=None, channel=None):
+        c = self._get_or_create_counter(
+            _filter_monitoring_msg(f"{app_name}_{REQ_IN_SUCCESS}"),
+            "Count of successfully processed incoming requests",
+            ['message_name', 'channel'])
+        c.labels(str(message_name or ""), str(channel or "")).inc()
+
+    @silence_it
+    def counter_req_in_error(self, app_name, message_name=None, channel=None):
+        c = self._get_or_create_counter(
+            _filter_monitoring_msg(f"{app_name}_{REQ_IN_ERROR}"),
+            "Count of incoming requests finished with error",
+            ['message_name', 'channel'])
+        c.labels(str(message_name or ""), str(channel or "")).inc()
+
+    @silence_it
+    def counter_req_out_success(self, app_name, integration_name):
+        c = self._get_or_create_counter(
+            _filter_monitoring_msg(f"{app_name}_{REQ_OUT_SUCCESS}"),
+            "Count of successful outgoing requests to other services",
+            ['integration_name'])
+        c.labels(str(integration_name or "")).inc()
+
+    @silence_it
+    def counter_req_out_error(self, app_name, integration_name):
+        c = self._get_or_create_counter(
+            _filter_monitoring_msg(f"{app_name}_{REQ_OUT_ERROR}"),
+            "Count of outgoing requests to other services finished with error",
+            ['integration_name'])
+        c.labels(str(integration_name or "")).inc()
+
+    @silence_it
+    def counter_req_out_retry(self, app_name, integration_name, reason):
+        c = self._get_or_create_counter(
+            _filter_monitoring_msg(f"{app_name}_req_out_retry"),
+            "Count of retried outgoing requests to other services",
+            ['integration_name', 'reason'])
+        c.labels(str(integration_name or ""), str(reason)).inc()
+
+    @silence_it
+    def counter_http_error(self, app_name, integration_name, error_type):
+        c = self._get_or_create_counter(
+            _filter_monitoring_msg(f"{app_name}_http_error"),
+            "Outgoing HTTP call errors by class",
+            ['integration_name', 'error_type'])
+        c.labels(str(integration_name or ""), str(error_type)).inc()
+
+    @silence_it
+    def sampling_http_response_time(self, app_name, integration_name, value):
+        h = self._get_or_create_histogram_metric(
+            _filter_monitoring_msg(f"{app_name}_http_response_time"),
+            "Outgoing HTTP attempt duration, secs",
+            ['integration_name'])
+        h.labels(str(integration_name or "")).observe(value)
+
+    def req_out_metrics(self, integration_name, app_name=None):
+        """Декоратор REQ_OUT_SUCCESS/REQ_OUT_ERROR для sync/async функций.
+        Ошибка - исключение (включая CancelledError) либо результат с
+        is_ok=False / status вне [200, 400). Результат без is_ok и status
+        (в том числе None) считается успехом. Применим к любым исходящим
+        вызовам, не только HTTP. Внимание: на функциях, которые сами считают
+        REQ_OUT (core.http.http_request), метрика удвоится - не совмещать."""
+
+        def decorator(func):
+            if inspect.iscoroutinefunction(func):
+
+                @functools.wraps(func)
+                async def async_wrapper(*args, **kwargs):
+                    try:
+                        result = await func(*args, **kwargs)
+                    except (Exception, asyncio.CancelledError):
+                        self.counter_req_out_error(resolve_app_name(app_name), integration_name)
+                        raise
+                    self._count_req_out_result(result, integration_name, app_name)
+                    return result
+
+                return async_wrapper
+
+            @functools.wraps(func)
+            def sync_wrapper(*args, **kwargs):
+                try:
+                    result = func(*args, **kwargs)
+                except Exception:
+                    self.counter_req_out_error(resolve_app_name(app_name), integration_name)
+                    raise
+                self._count_req_out_result(result, integration_name, app_name)
+                return result
+
+            return sync_wrapper
+
+        return decorator
+
+    def _count_req_out_result(self, result, integration_name, app_name):
+        app_name = resolve_app_name(app_name)
+        if self._is_error_result(result):
+            self.counter_req_out_error(app_name, integration_name)
+        else:
+            self.counter_req_out_success(app_name, integration_name)
+
+    @staticmethod
+    def _is_error_result(result):
+        is_ok = getattr(result, "is_ok", None)
+        if callable(is_ok):
+            is_ok = is_ok()
+        if is_ok is not None:
+            return not is_ok
+        status = getattr(result, "status", None)
+        if isinstance(status, int):
+            return not HTTPStatus.OK <= status < HTTPStatus.BAD_REQUEST
+        return False
 
     @silence_it
     def counter_behavior_success(self, app_name, request_message_name):

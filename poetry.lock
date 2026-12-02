@@ -3786,4 +3786,4 @@ ml = ["keras", "scikit-learn", "scikit-learn", "tensorflow", "tensorflow", "tens
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.10,<3.12"
-content-hash = "bf22e072936ee12907351eb38ccbe79179a575b41f66894e717ae39a265b3c94"
+content-hash = "01eb1c66e074962697b607b6e45971aefe530707629cf8d256863ee8c8d31a39"
