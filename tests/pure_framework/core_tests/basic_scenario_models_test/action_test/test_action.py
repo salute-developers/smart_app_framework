@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import unittest
@@ -884,6 +885,36 @@ class ActionTest(unittest.IsolatedAsyncioTestCase):
             },
             method='POST', timeout=ClientTimeout(total=4), json=request_body_parameters,
         )
+
+    @patch('aiohttp.request')
+    async def test_push_action_http_run_does_not_mutate_shared_state(self, request_mock: Mock):
+        def make_user(app_id):
+            return Mock(
+                parametrizer=Mock(collect=lambda *args, **kwargs: {}),
+                descriptions={"behaviors": {"common_behavior": AsyncMock(timeout=Mock(return_value=4))}},
+                message=Mock(app_info=Mock(application_id=app_id, app_version_id="ver-1"), incremental_id=1),
+            )
+
+        self.set_request_mock_attribute(request_mock)
+        items = {
+            'type': 'push_http',
+            'type_request': 'apprequest',
+            'access_token': 'token',
+            'sender': {'projectId': 'p1'},
+            'recipient': {'clientId': {'idType': 'SUB', 'id': 'c1'}},
+            'deliveryConfig': {'deliveryMode': 'broadcast', 'destinations': []},
+            'nodes': {},
+            'command': 'PUSH_NOTIFY',
+        }
+        action = PushActionHttp(items)
+        await asyncio.gather(action.run(make_user("app-1"), None, None),
+                             action.run(make_user("app-2"), None, None))
+
+        self.assertNotIn("json", action.http_request_action.method_params)
+        self.assertIsNone(action.payload["sender"]["application"]["appId"])
+        app_ids = [c.kwargs["json"]["payload"]["sender"]["application"]["appId"]
+                   for c in request_mock.call_args_list]
+        self.assertEqual(sorted(app_ids), ["app-1", "app-2"])
 
 
 class NonRepeatingActionTest(unittest.IsolatedAsyncioTestCase):

@@ -29,34 +29,82 @@ class BaseHttpMainLoop(BaseMainLoop):
     def stop(self, signum, frame):
         raise NotImplementedError
 
+    @staticmethod
+    def _req_in_labels(message: SmartAppFromMessage) -> tuple:
+        """Безопасно достает метки (message_name, channel) для REQ_IN-метричек."""
+        try:
+            message_name = message.message_name
+        except Exception:
+            message_name = None
+        try:
+            channel = message.channel
+        except Exception:
+            channel = None
+        return message_name, channel
+
+    @staticmethod
+    def _ensure_serializable(answer_message: SmartAppToMessage) -> None:
+        # as_dict/value кэшируются: проверяем до учёта успеха, в iterate сериализация уже не упадет
+        answer_message.as_dict
+        if answer_message.command.loader == "json.dumps":
+            answer_message.value
+
     def handle_message(self, message: SmartAppFromMessage) -> tuple[int, str, SmartAppToMessage]:
         if not message.validate():
-            result = 400, "BAD REQUEST", SmartAppToMessage(
-                self.BAD_REQUEST_COMMAND,
-                message=message,
-                request=None,
-            )
             try:
-                result[2].as_dict
-            except (json.JSONDecodeError, KeyError):
                 result = 400, "BAD REQUEST", SmartAppToMessage(
                     self.BAD_REQUEST_COMMAND,
-                    message=basic_error_message,
+                    message=message,
                     request=None,
                 )
-            finally:
-                return result
+                try:
+                    result[2].as_dict
+                except (json.JSONDecodeError, KeyError):
+                    result = 400, "BAD REQUEST", SmartAppToMessage(
+                        self.BAD_REQUEST_COMMAND,
+                        message=basic_error_message,
+                        request=None,
+                    )
+            except Exception:
+                monitoring.counter_req_in_error(self.app_name, "invalid", "")
+                raise
+            # лейблы из невалидного payload не берем - это кардинальность метрик
+            monitoring.counter_req_in_error(self.app_name, "invalid", "")
+            return result
 
-        answer, stats = self.process_message(message)
+        try:
+            answer, stats = self.process_message(message)
+        except (Exception, asyncio.CancelledError):
+            monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+            raise
         if not answer:
-            return 204, "NO CONTENT", SmartAppToMessage(self.NO_ANSWER_COMMAND, message=message, request=None)
+            # 204 - успех по реестру (error = исключение/битый ответ), иначе NOTHING_FOUND дует error-rate
+            no_answer = SmartAppToMessage(self.NO_ANSWER_COMMAND, message=message, request=None)
+            try:
+                self._ensure_serializable(no_answer)
+            except (Exception, asyncio.CancelledError):
+                monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+                raise
+            monitoring.counter_req_in_success(self.app_name, *self._req_in_labels(message))
+            return 204, "NO CONTENT", no_answer
 
-        answer_message = SmartAppToMessage(
-            answer, message, request=None,
-            validators=self.to_msg_validators)
+        try:
+            answer_message = SmartAppToMessage(
+                answer, message, request=None,
+                validators=self.to_msg_validators)
+        except (Exception, asyncio.CancelledError):
+            monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+            raise
         if answer_message.validate():
+            try:
+                self._ensure_serializable(answer_message)
+            except (Exception, asyncio.CancelledError):
+                monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
+                raise
+            monitoring.counter_req_in_success(self.app_name, *self._req_in_labels(message))
             return 200, "OK", answer_message
         else:
+            monitoring.counter_req_in_error(self.app_name, *self._req_in_labels(message))
             return 500, "BAD ANSWER", SmartAppToMessage(self.BAD_ANSWER_COMMAND, message=message, request=None)
 
     def process_message(self, message: SmartAppFromMessage, *args, **kwargs):
@@ -139,12 +187,17 @@ class HttpMainLoop(BaseHttpMainLoop):
             content_length = int(environ.get('CONTENT_LENGTH', '0'))
             body = environ["wsgi.input"].read(content_length).decode()
             headers = self._get_headers(environ)
-        except KeyError:
-            log("Error in request data", level="ERROR")
-            raise Exception("Error in request data")
+        except Exception as error:
+            log("Error in request data", level="ERROR", exc_info=True)
+            monitoring.counter_req_in_error(self.app_name, "invalid", "")
+            raise Exception("Error in request data") from error
 
-        message = SmartAppFromMessage(json.loads(body), headers=headers, headers_required=False,
-                                      validators=self.from_msg_validators)
+        try:
+            message = SmartAppFromMessage(json.loads(body), headers=headers, headers_required=False,
+                                          validators=self.from_msg_validators)
+        except Exception:
+            monitoring.counter_req_in_error(self.app_name, "invalid", "")
+            raise
 
         status, reason, answer = self.handle_message(message)
 

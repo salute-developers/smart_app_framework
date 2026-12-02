@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import copy
 import uuid
 from typing import Any
 
@@ -323,13 +324,19 @@ class PushActionHttp(PushAction):
                 "templateContent": self.templateContent
             }
         elif self.type_request == "apprequest":
-            self.payload["sender"]["application"]["appId"] = user.message.app_info.application_id
-            self.payload["sender"]["application"]["versionId"] = user.message.app_info.app_version_id
+            # payload/json на каждый вызов: общий экземпляр мутировать нельзя
+            application = {
+                "appId": user.message.app_info.application_id,
+                "versionId": user.message.app_info.app_version_id,
+            }
+            payload = {**self.payload, "sender": {**self.payload["sender"], "application": application}}
             request_body_parameters = {
                 "protocolVersion": "V1",
                 "messageId": user.message.incremental_id,
                 "messageName": "SEND_PUSH",
-                "payload": self.payload
+                "payload": payload,
             }
-        self.http_request_action.method_params["json"] = request_body_parameters
-        return await self.http_request_action.run(user, text_preprocessing_result, params)
+        http_request_action = copy.copy(self.http_request_action)
+        http_request_action.method_params = {**http_request_action.method_params,
+                                             "json": request_body_parameters}
+        return await http_request_action.run(user, text_preprocessing_result, params)
