@@ -354,8 +354,8 @@ class TestUserLoadLog(unittest.TestCase):
 
     def test_user_length(self):
         log_mock = self.initialize(True)
-        self.assertEqual(log_mock.call_args.args[0], "%(class_name)s LOAD user %(uid)s: db_version = %(db_version)s, "
-                                                      "user_length = %(user_length)s.")
+        expected = "%(class_name)s LOAD user %(uid)s: db_version = %(db_version)s, user_length = %(user_length)s."
+        self.assertEqual(log_mock.call_args.args[0], expected)
         self.assertEqual(log_mock.call_args.kwargs["params"]["user_length"], 1234)
         self.assertEqual(log_mock.call_args.kwargs["params"]["db_version"], "28")
 

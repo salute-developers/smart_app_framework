@@ -113,7 +113,6 @@ class LoggerMessageCreator:
                 params[HEADERS] = [(key, value) for key, value in params[HEADERS] if key in cls.LOGGER_HEADERS]
 
 
-
 def exception_text() -> str | None:
     """Тип и текст обрабатываемого исключения для текста лога (traceback остаётся в exc_info)."""
     exc = sys.exc_info()[1]

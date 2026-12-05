@@ -110,8 +110,8 @@ class Requirement:
         log_params["result"] = result
         if is_new_logs_enabled(user):
             items = getattr(self, "items", None)
-            log_params["requirement_id"] = (self.id or (items.get("type") if isinstance(items, dict) else None)
-                                            or self.__class__.__name__)
+            type_name = items.get("type") if isinstance(items, dict) else None
+            log_params["requirement_id"] = self.id or type_name or self.__class__.__name__
             log_params["exception"] = exception_text()
             message = "exc_handler: requirement %(requirement_id)s failed to check: %(exception)s. Return %(result)s."
         else:
