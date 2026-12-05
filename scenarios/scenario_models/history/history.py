@@ -3,7 +3,7 @@ from __future__ import annotations
 from time import time
 from typing import Any, NamedTuple, TYPE_CHECKING
 
-from core.logging.logger_utils import log
+from core.logging.logger_utils import is_new_logs_enabled, log
 
 if TYPE_CHECKING:
     from scenarios.scenario_models.history import HistoryDescription
@@ -32,7 +32,7 @@ class History:
         items = items or {}
         self._description = description
         self._events = [Event(**e) for e in items.get('events', [])]
-        if not self._description.enabled:
+        if not self._description.enabled and not is_new_logs_enabled(user):
             log("History: scenario history events logging disabled", level="WARNING")
 
     @property

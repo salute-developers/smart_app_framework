@@ -3,6 +3,10 @@ from __future__ import annotations
 import inspect
 import logging
 import re
+import sys
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Any
 from unittest.mock import Mock
 
 import timeout_decorator
@@ -21,6 +25,40 @@ LOGGING_UUID = "logging_uuid"
 CLASS_NAME = "class_name"
 LOG_STORE_FOR = "log_store_for"
 HEADERS = "headers"
+FIELD_KEY = "field_key"
+NEW_LOGS_ENABLED = "new_logs_enabled"
+
+# Поле формы, которое сейчас заполняет филлер: при включённом new_logs_enabled его кладёт FormFillingScenario,
+# а log() добавляет в params всех логов филлера.
+current_field_key: ContextVar[str | None] = ContextVar("current_field_key", default=None)
+# Сценарий, действия которого сейчас выполняются (при new_logs_enabled): источник перехода в логе веток.
+current_scenario_id: ContextVar[str | None] = ContextVar("current_scenario_id", default=None)
+# Пользователь обрабатываемого сообщения (при new_logs_enabled): log() без user берёт его, чтобы запись
+# получила message_id и её было видно в ленте запроса.
+current_log_user: ContextVar[Any] = ContextVar("current_log_user", default=None)
+
+
+@contextmanager
+def field_key_logging(field_key: str | None, enabled: bool = True):
+    """Логи внутри блока получают field_key (только при включённом new_logs_enabled)."""
+    if not enabled:
+        yield
+        return
+    token = current_field_key.set(field_key)
+    try:
+        yield
+    finally:
+        current_field_key.reset(token)
+
+
+def is_new_logs_enabled(user=None, template_settings: dict[str, Any] | None = None) -> bool:
+    """template_settings.new_logs_enabled: новые логи вместо старых. По умолчанию выключено — логи прежние."""
+    try:
+        if template_settings is None:
+            template_settings = user.settings["template_settings"]
+        return template_settings.get(NEW_LOGS_ENABLED) is True
+    except Exception:
+        return False
 
 
 class LoggerMessageCreator:
@@ -75,6 +113,25 @@ class LoggerMessageCreator:
                 params[HEADERS] = [(key, value) for key, value in params[HEADERS] if key in cls.LOGGER_HEADERS]
 
 
+def exception_text() -> str | None:
+    """Тип и текст обрабатываемого исключения для текста лога (traceback остаётся в exc_info)."""
+    exc = sys.exc_info()[1]
+    return f"{type(exc).__name__}: {exc}" if exc is not None else None
+
+
+@contextmanager
+def user_logging(user):
+    """Логи без user внутри блока пишутся от имени user (только при включённом new_logs_enabled)."""
+    if not is_new_logs_enabled(user):
+        yield
+        return
+    token = current_log_user.set(user)
+    try:
+        yield
+    finally:
+        current_log_user.reset(token)
+
+
 default_logger = logging.getLogger()
 
 
@@ -89,6 +146,8 @@ def log(message, user=None, params=None, level="INFO", exc_info=None, log_store_
             return
 
         instance = previous_frame.f_locals.get('self', None)
+        if user is None:
+            user = current_log_user.get()
 
         from smart_kit.configs import get_app_config
         try:
@@ -106,6 +165,9 @@ def log(message, user=None, params=None, level="INFO", exc_info=None, log_store_
             params = message_maker.make_message(user, params, instance.__class__.__name__, log_store_for)
         else:
             params = message_maker.make_message(user, params, log_store_for=log_store_for)
+
+        if (field_key := current_field_key.get()) is not None:
+            params.setdefault(FIELD_KEY, field_key)
 
         # эскейпим сишное форматирование логгера,
         # см. tests.core_tests.test_utils.test_logger.TestLogger.test_escaping

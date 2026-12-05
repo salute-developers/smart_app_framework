@@ -2,7 +2,7 @@ import json
 from functools import cached_property
 
 from core.basic_models.variables.mid_variables import MidVariables
-from core.logging.logger_utils import log
+from core.logging.logger_utils import is_new_logs_enabled, log
 from core.model.field import Field
 from core.model.base_user import BaseUser
 
@@ -31,6 +31,7 @@ class User(BaseUser):
 
     def __init__(self, id, message, db_data, settings, descriptions, parametrizer_cls, load_error=False):
         self.settings = settings
+        self._db_data_length = len(db_data) if db_data else 0
         try:
             user_values = json.loads(db_data) if db_data else None
         except ValueError:
@@ -48,9 +49,15 @@ class User(BaseUser):
     def _initialize(self):
         db_version = self.private_vars.get(self.USER_DB_VERSION, default=0)
         self.private_vars.set(self.USER_DB_VERSION, db_version + 1)
-        log("%(class_name)s.__init__ USER %(uid)s LOAD db_version = %(db_version)s.", self,
-            params={"db_version": str(db_version),
-                    "uid": str(self.id), log_const.KEY_NAME: "user_load"})
+        if is_new_logs_enabled(self):
+            log("%(class_name)s LOAD user %(uid)s: db_version = %(db_version)s, user_length = %(user_length)s.", self,
+                params={"db_version": str(db_version),
+                        "uid": str(self.id), log_const.KEY_NAME: "user_load",
+                        "user_length": getattr(self, "_db_data_length", 0)})
+        else:
+            log("%(class_name)s.__init__ USER %(uid)s LOAD db_version = %(db_version)s.", self,
+                params={"db_version": str(db_version),
+                        "uid": str(self.id), log_const.KEY_NAME: "user_load"})
         self.behaviors.initialize()
 
     @property

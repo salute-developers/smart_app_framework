@@ -11,14 +11,15 @@ import signal
 import time
 import tracemalloc
 from collections import namedtuple
+from contextvars import ContextVar
 from functools import lru_cache, cached_property
-from typing import Union, TYPE_CHECKING
+from typing import Any, Union, TYPE_CHECKING
 from kafka.errors import KafkaError
 
 import scenarios.logging.logger_constants as log_const
 from core.basic_models.actions.command import Command
 from core.configs.global_constants import KAFKA_REPLY_TOPIC
-from core.logging.logger_utils import log, UID_STR, MESSAGE_ID_STR
+from core.logging.logger_utils import exception_text, is_new_logs_enabled, log, UID_STR, MESSAGE_ID_STR
 from core.message.from_message import SmartAppFromMessage
 from core.model.base_user import BaseUser
 from core.model.heapq.heapq_storage import HeapqKV
@@ -54,6 +55,11 @@ def _enrich_config_from_secret(kafka_config, secret_config):
             kafka_config[key]["consumer"]["conf"].update(secret_config[key]["consumer"]["conf"])
             kafka_config[key]["publisher"]["conf"].update(secret_config[key]["publisher"]["conf"])
     return kafka_config
+
+
+# Замеры воркера для сводки таймингов (template_settings.new_logs_enabled): через ContextVar, а не аргумент,
+# чтобы не менять сигнатуру process_message, которую переопределяют наследники.
+_worker_timings: ContextVar[dict[str, Any] | None] = ContextVar("worker_timings", default=None)
 
 
 class MainLoop(BaseMainLoop):
@@ -236,6 +242,7 @@ class MainLoop(BaseMainLoop):
             log_params = {
                 log_const.KEY_NAME: "timings",
                 "worker_from_last_message_ms": worker_from_last_message_ms,
+                "worker_previous_cycle_ms": worker_from_last_message_ms,
                 "worker_id": worker_id
             }
             last_poll_begin_time = self.loop.time()
@@ -259,11 +266,17 @@ class MainLoop(BaseMainLoop):
 
             except Exception:
                 monitoring.pod_event(self.app_name, WORKER_EXCEPTION)
-                log("%(class_name)s worker error. Kafka key %(kafka_key)s",
-                    params={log_const.KEY_NAME: "worker_exception",
-                            "kafka_key": kafka_key,
-                            log_const.REQUEST_VALUE: str(message_value)},
-                    level="ERROR", exc_info=True)
+                worker_error_params = {log_const.KEY_NAME: "worker_exception",
+                                       "kafka_key": kafka_key,
+                                       log_const.REQUEST_VALUE: str(message_value)}
+                if is_new_logs_enabled(template_settings=self.settings["template_settings"]):
+                    worker_error_params.update(self._mq_message_log_ids(mq_message))
+                    worker_error_params["exception"] = exception_text()
+                    log("%(class_name)s worker error: %(exception)s. Kafka key %(kafka_key)s",
+                        params=worker_error_params, level="ERROR", exc_info=True)
+                else:
+                    log("%(class_name)s worker error. Kafka key %(kafka_key)s",
+                        params=worker_error_params, level="ERROR", exc_info=True)
                 try:
                     consumer = self.consumers[kafka_key]
                     await consumer.commit_offset(mq_message)
@@ -290,8 +303,13 @@ class MainLoop(BaseMainLoop):
                     kwargs = {"kafka_key": kafka_key,
                               "mq_message": mq_message}
                     not_empty_queues_count = await self.put_to_queue(mq_message, self.do_incoming_handling, kwargs)
-                    log(f"Poll time: %(kafka_polling)s msecs\n, not_empty_queues count: {not_empty_queues_count}.",
-                        params=log_params, level="INFO")
+                    if is_new_logs_enabled(template_settings=self.settings["template_settings"]):
+                        log_params["not_empty_queues_count"] = not_empty_queues_count
+                        log("Poll time: %(kafka_polling)s msecs, not_empty_queues count: %(not_empty_queues_count)s.",
+                            params=log_params, level="INFO")
+                    else:
+                        log(f"Poll time: %(kafka_polling)s msecs\n, not_empty_queues count: {not_empty_queues_count}.",
+                            params=log_params, level="INFO")
                 else:
                     await asyncio.sleep(self.no_kafka_messages_poll_time)  # callbacks can work here
             except Exception:
@@ -330,10 +348,12 @@ class MainLoop(BaseMainLoop):
                 self.concurrent_messages -= 1
                 raise Exception("No incoming message headers found.")
 
+            worker_timings_token = _worker_timings.set(dict(worker_kwargs.get("log_params") or {}))
             try:
                 await self.process_message(mq_message, consumer, kafka_key, stats)
             finally:
                 self.concurrent_messages -= 1
+                _worker_timings.reset(worker_timings_token)
 
     def _generate_answers(self, user: User, commands, message, **kwargs):
         topic_key = kwargs["topic_key"]
@@ -430,6 +450,8 @@ class MainLoop(BaseMainLoop):
 
     async def process_message(self, mq_message: ConsumerRecord, consumer, kafka_key, stats):
         topic_key = self._get_topic_key(mq_message, kafka_key)
+        new_logs_enabled = is_new_logs_enabled(template_settings=self.settings["template_settings"])
+        timings = dict(_worker_timings.get() or {})
 
         save_tries = 0
         user_save_no_collisions = False
@@ -450,8 +472,10 @@ class MainLoop(BaseMainLoop):
                 if message.creation_time:
                     waiting_message_time = time.time() * 1000 - message.creation_time
                     stats += f"Waiting message: {waiting_message_time} msecs\n"
+                    self._add_timing(timings, "waiting_in_queue_ms", waiting_message_time)
 
                 stats += f"Mid: {message.incremental_id}\n"
+                timings["mid"] = message.incremental_id
                 monitoring.sampling_mq_waiting_time(self.app_name, waiting_message_time / 1000)
 
                 if self._is_message_timeout_to_skip(message, waiting_message_time):
@@ -463,6 +487,7 @@ class MainLoop(BaseMainLoop):
                     user = await self.load_user(db_uid, message)
                 monitoring.sampling_load_time(self.app_name, load_timer.secs)
                 stats += f"Loading time: {load_timer.msecs} msecs\n"
+                self._add_timing(timings, "loading_from_cache_ms", load_timer.msecs)
                 self._stats_for_incoming(user)
 
                 # check_message_key
@@ -538,6 +563,7 @@ class MainLoop(BaseMainLoop):
                                                      kafka_key=kafka_key)
                     monitoring.sampling_script_time(self.app_name, script_timer.secs)
                     stats += f"Script time: {script_timer.msecs} msecs\n"
+                    self._add_timing(timings, "scenario_ms", script_timer.msecs)
 
                     self._stats_for_outgoing(user)
                     with StatsTimer() as save_timer:
@@ -545,6 +571,7 @@ class MainLoop(BaseMainLoop):
 
                     monitoring.sampling_save_time(self.app_name, save_timer.secs)
                     stats += f"Saving time: {save_timer.msecs} msecs\n"
+                    self._add_timing(timings, "saving_to_cache_ms", save_timer.msecs)
                     if not user_save_no_collisions:
                         log("MainLoop.iterate: save user got collision on uid %(uid)s db_version %(db_version)s.",
                             user=user,
@@ -564,7 +591,11 @@ class MainLoop(BaseMainLoop):
                             with StatsTimer() as publish_timer:
                                 await self._send_request(user, answer, mq_message)
                             stats += f"Publishing time: {publish_timer.msecs} msecs\n"
-                            log(stats, user=user)
+                            if new_logs_enabled:
+                                self._add_timing(timings, "publishing_ms", publish_timer.msecs)
+                                log(self._timings_message(timings), user=user, params=dict(timings))
+                            else:
+                                log(stats, user=user)
             else:
                 try:
                     data = message.masked_value
@@ -594,6 +625,38 @@ class MainLoop(BaseMainLoop):
 
         if user and message and message.callback_id:
             self.remove_timer(message)
+
+    # Новое имя замера -> (старый ключ args, подпись в сообщении).
+    # TODO: старые ключи args оставлены для совместимости дашбордов; удалить их после перевода дашбордов на новые.
+    TIMINGS = {
+        "worker_previous_cycle_ms": ("worker_from_last_message_ms", "Worker previous cycle time"),
+        "waiting_in_queue_ms": ("waiting_message_ms", "Waiting in queue time"),
+        "loading_from_cache_ms": ("loading_time_ms", "Loading from cache time"),
+        "scenario_ms": ("script_time_ms", "Scenario time"),
+        "saving_to_cache_ms": ("saving_time_ms", "Saving to cache time"),
+        "publishing_ms": ("publishing_time_ms", "Publishing time"),
+    }
+
+    @classmethod
+    def _add_timing(cls, timings: dict[str, Any], key: str, value: float) -> None:
+        timings[key] = value
+        old_key, _ = cls.TIMINGS[key]
+        timings[old_key] = value  # TODO: удалить старый ключ, см. TIMINGS
+
+    @classmethod
+    def _timings_message(cls, timings: dict[str, Any]) -> str:
+        lines = [f"Timings worker {timings.get('worker_id')}, mid {timings.get('mid')}:"]
+        lines.extend(f"{title}: {timings[key]} msecs" for key, (_, title) in cls.TIMINGS.items() if key in timings)
+        return "\n".join(lines)
+
+    @staticmethod
+    def _mq_message_log_ids(mq_message) -> dict[str, Any]:
+        """messageId и messageName из сырого сообщения Kafka для лога ошибки (без остального содержимого)."""
+        try:
+            value = json.loads(mq_message.value)
+            return {MESSAGE_ID_STR: value.get("messageId"), "message_name": value.get("messageName")}
+        except Exception:
+            return {}
 
     def _get_valid_message_key(self, from_message: SmartAppFromMessage):
         return "_".join([i for i in [from_message.channel, from_message.sub, from_message.uid] if i])
@@ -664,13 +727,14 @@ class MainLoop(BaseMainLoop):
             # TODO: remove "- time()" when framework will be modified to asyncio only
             # если колбеков много, разносим их на 1 секунду друг от друга во избежание коллизий
             when = expire_time_us - time.time() + i
-            log(f"%(class_name)s: adding local_timeout on callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s"
-                " with timeout in %(when)s seconds.",
-                params={log_const.KEY_NAME: "adding_local_timeout",
-                        "class_name": self.__class__.__name__,
-                        log_const.BEHAVIOR_CALLBACK_ID_VALUE: callback_id,
-                        "when": when,
-                        MESSAGE_ID_STR: user.message.incremental_id})
+            if not self._log_behavior_add_with_timeout(user, callback_id, when):
+                log(f"%(class_name)s: adding local_timeout on callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s"
+                    " with timeout in %(when)s seconds.",
+                    params={log_const.KEY_NAME: "adding_local_timeout",
+                            "class_name": self.__class__.__name__,
+                            log_const.BEHAVIOR_CALLBACK_ID_VALUE: callback_id,
+                            "when": when,
+                            MESSAGE_ID_STR: user.message.incremental_id})
 
             kwargs = {"kafka_key": kafka_key,
                       "mq_message": mq_message,
@@ -680,6 +744,34 @@ class MainLoop(BaseMainLoop):
             self._timers[callback_id] = self.loop.call_later(
                 when, self.loop.create_task, self.put_to_queue(mq_message, self.do_behavior_timeout, kwargs)
             )
+
+    @staticmethod
+    def _log_behavior_add_with_timeout(user, callback_id: str, when: float) -> bool:
+        """Объединённый лог behavior.add и локального таймаута (template_settings.new_logs_enabled).
+
+        Возвращает False, если писать нужно прежний лог: настройка выключена или callback не найден.
+        Ошибка здесь не должна мешать постановке таймера.
+        """
+        if not is_new_logs_enabled(user):
+            return False
+        try:
+            callback = user.behaviors.get_callback(callback_id)
+            if callback is None:
+                return False
+            params = {log_const.KEY_NAME: log_const.BEHAVIOR_ADD_VALUE,
+                      log_const.BEHAVIOR_CALLBACK_ID_VALUE: callback_id,
+                      log_const.BEHAVIOR_ID_VALUE: callback.behavior_id,
+                      log_const.CHOSEN_SCENARIO_VALUE: callback.scenario_id,
+                      "expiration_time": int(callback.expire_time),
+                      "when": when,
+                      MESSAGE_ID_STR: user.message.incremental_id}
+        except Exception:
+            return False
+        log(f"behavior.add: adding behavior %({log_const.BEHAVIOR_ID_VALUE})s with scenario_id"
+            f" %({log_const.CHOSEN_SCENARIO_VALUE})s for callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s"
+            " expiration_time: %(expiration_time)s, local_timeout in %(when)s seconds.",
+            user=user, params=params)
+        return True
 
     async def do_behavior_timeout(self, kwargs, worker_kwargs):
         self.concurrent_messages += 1
@@ -754,10 +846,19 @@ class MainLoop(BaseMainLoop):
                 for answer in answers:
                     await self._send_request(user, answer, mq_message)
         except Exception:
-            log("%(class_name)s error.", params={log_const.KEY_NAME: "error_handling_timeout",
-                                                 "class_name": self.__class__.__name__,
-                                                 log_const.REQUEST_VALUE: mq_message.value.decode()},
-                level="ERROR", exc_info=True)
+            if is_new_logs_enabled(template_settings=self.settings["template_settings"]):
+                log("%(class_name)s error while handling behavior timeout: %(exception)s",
+                    params={log_const.KEY_NAME: "error_handling_timeout",
+                            "class_name": self.__class__.__name__,
+                            "exception": exception_text(),
+                            **self._mq_message_log_ids(mq_message),
+                            log_const.REQUEST_VALUE: mq_message.value.decode()},
+                    level="ERROR", exc_info=True)
+            else:
+                log("%(class_name)s error.", params={log_const.KEY_NAME: "error_handling_timeout",
+                                                     "class_name": self.__class__.__name__,
+                                                     log_const.REQUEST_VALUE: mq_message.value.decode()},
+                    level="ERROR", exc_info=True)
         finally:
             self.concurrent_messages -= 1
 

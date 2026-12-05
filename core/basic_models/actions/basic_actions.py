@@ -7,11 +7,12 @@ import core.logging.logger_constants as log_const
 from core.basic_models.actions.command import Command
 from core.basic_models.requirement.basic_requirements import Requirement
 from core.configs.global_constants import KAFKA
-from core.logging.logger_utils import log
+from core.logging.logger_utils import current_scenario_id, exception_text, is_new_logs_enabled, log
 from core.model.base_user import BaseUser
 from core.model.factory import build_factory, factory, list_factory
 from core.model.registered import Registered
 from core.text_preprocessing.base import BaseTextPreprocessingResult
+from core.unified_template.unified_template import UnifiedTemplate
 
 actions = Registered()
 action_factory = build_factory(actions)
@@ -26,22 +27,103 @@ class Action:
     """
     version: int | None
     id: str | None
+    # Условное действие пишет свой лог перехода (log_chosen_branch); в "called action" его не дублируем
+    logs_chosen_branch = False
 
     def __init__(self, items: dict[str, Any] | None = None, id: str | None = None):
         items = items or {}
         self.id = id
         self.version = items.get("version", -1)
+        self._type_name: str | None = items.get("type")
 
     async def run(self, user: BaseUser, text_preprocessing_result: BaseTextPreprocessingResult,
                   params: dict[str, str | float | int] | None = None) -> list[Command] | None:
         raise NotImplementedError
 
     def on_run_error(self, text_preprocessing_result: BaseTextPreprocessingResult, user: BaseUser):
-        log("exc_handler: Action failed to run. Return None. MESSAGE: %(masked_message)s.", user,
-            {log_const.KEY_NAME: log_const.HANDLED_EXCEPTION_VALUE,
-             "masked_message": user.message.masked_value},
-            level="ERROR", exc_info=True)
+        params = {log_const.KEY_NAME: log_const.HANDLED_EXCEPTION_VALUE,
+                  "masked_message": user.message.masked_value}
+        if is_new_logs_enabled(user):
+            params["action_id"] = get_action_log_name(self)
+            params["exception"] = exception_text()
+            message = "exc_handler: action %(action_id)s failed: %(exception)s. Return None."
+            if (scenario_id := current_scenario_id.get()) is not None:
+                params["scenario_id"] = scenario_id
+                message = "exc_handler: %(scenario_id)s: action %(action_id)s failed: %(exception)s. Return None."
+        else:
+            message = "exc_handler: Action failed to run. Return None. MESSAGE: %(masked_message)s."
+        log(message, user, params, level="ERROR", exc_info=True)
         return None
+
+
+def get_action_log_name(action: Action | None) -> str | None:
+    """Имя действия для логов: id из справочника, иначе type из описания, иначе имя класса."""
+    if action is None:
+        return None
+    return action.id or getattr(action, "_type_name", None) or action.__class__.__name__
+
+
+def get_requirement_log_name(requirement: Requirement) -> str:
+    """Имя условия для логов: id или type из описания; у составных — вложенные условия в скобках."""
+    items = getattr(requirement, "items", None)
+    type_name = items.get("type") if isinstance(items, dict) else None
+    name = getattr(requirement, "id", None) or type_name or requirement.__class__.__name__
+    children = getattr(requirement, "requirements", None)
+    if isinstance(children, list):
+        return f"{name}({', '.join(get_requirement_log_name(child) for child in children)})"
+    if isinstance(child := getattr(requirement, "requirement", None), Requirement):
+        return f"{name}({get_requirement_log_name(child)})"
+    return name
+
+
+def log_chosen_branch(action: Action, user: BaseUser, chosen: Action | None,
+                      passed: Requirement | None = None, failed: list[Requirement] | None = None,
+                      option: int | None = None, options_count: int | None = None,
+                      scenario: str | None = None) -> None:
+    """Лог условного перехода (template_settings.new_logs_enabled): откуда, куда и по какому условию.
+
+    passed — сработавшее условие (None — ветка else или ничего), failed — не прошедшие до него условия,
+    option/options_count — номер сработавшего варианта в choice.
+    """
+    if scenario is None and isinstance(template := getattr(chosen, "scenario", None), UnifiedTemplate):
+        scenario = str(template.input)
+    if scenario:
+        target = f"scenario {scenario}"
+    elif chosen is not None:
+        target = f"action {get_action_log_name(chosen)}"
+    else:
+        target = None
+    failed_names = [get_requirement_log_name(requirement) for requirement in failed or []]
+
+    if passed is not None:
+        reason = f"{get_requirement_log_name(passed)} passed"
+        details = []
+        if option is not None:
+            details.append(f"option {option} of {options_count}")
+        if failed_names:
+            details.append(f"failed before: {', '.join(failed_names)}")
+        if details:
+            reason += f" ({'; '.join(details)})"
+    elif len(failed_names) == 1:
+        reason = f"{failed_names[0]} failed"
+    else:
+        reason = f"no option passed (failed: {', '.join(failed_names)})"
+    if passed is None:
+        reason += ", else" if target else ", nothing to run"
+
+    params = {
+        log_const.KEY_NAME: "chosen_branch",
+        "action": get_action_log_name(action),
+        "source": current_scenario_id.get() or get_action_log_name(action),
+        "target": target,
+        "passed": get_requirement_log_name(passed) if passed is not None else None,
+        "failed": failed_names,
+        "reason": reason,
+    }
+    if target:
+        log("%(source)s -> %(target)s: %(reason)s", user, params)
+    else:
+        log("%(source)s: %(reason)s", user, params)
 
 
 class CommandAction(Action):
@@ -113,6 +195,7 @@ class RequirementAction(Action):
 
 
 class ChoiceAction(Action):
+    logs_chosen_branch = True
     version: int | None
     items: list[RequirementAction]
     else_item: Action | None
@@ -144,18 +227,28 @@ class ChoiceAction(Action):
                   params: dict[str, str | float | int] | None = None) -> list[Command]:
         commands = []
         choice_is_made = False
-        for item in self.items:
+        failed = []
+        for index, item in enumerate(self.items, 1):
             checked = item.requirement.check(text_preprocessing_result, user, params)
             if checked:
+                if is_new_logs_enabled(user):
+                    log_chosen_branch(self, user, item.internal_item, passed=item.requirement, failed=failed,
+                                      option=index, options_count=len(self.items))
                 commands.extend(await item.internal_item.run(user, text_preprocessing_result, params) or [])
                 choice_is_made = True
                 break
+            failed.append(item.requirement)
         if not choice_is_made and self._else_item:
+            if is_new_logs_enabled(user):
+                log_chosen_branch(self, user, self.else_item, failed=failed)
             commands.extend(await self.else_item.run(user, text_preprocessing_result, params) or [])
+        elif not choice_is_made and is_new_logs_enabled(user):
+            log_chosen_branch(self, user, None, failed=failed)
         return commands
 
 
 class ElseAction(Action):
+    logs_chosen_branch = True
     version: int | None
     requirement: Requirement
     item: Action
@@ -193,9 +286,15 @@ class ElseAction(Action):
                   params: dict[str, str | float | int] | None | None = None) -> list[Command]:
         commands = []
         if self.requirement.check(text_preprocessing_result, user, params):
+            if is_new_logs_enabled(user):
+                log_chosen_branch(self, user, self.item, passed=self.requirement)
             commands.extend(await self.item.run(user, text_preprocessing_result, params) or [])
         elif self._else_item:
+            if is_new_logs_enabled(user):
+                log_chosen_branch(self, user, self.else_item, failed=[self.requirement])
             commands.extend(await self.else_item.run(user, text_preprocessing_result, params) or [])
+        elif is_new_logs_enabled(user):
+            log_chosen_branch(self, user, None, failed=[self.requirement])
         return commands
 
 

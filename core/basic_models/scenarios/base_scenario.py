@@ -2,10 +2,10 @@ from typing import Any
 
 import core.logging.logger_constants as log_const
 import scenarios.logging.logger_constants as scenarios_log_const
-from core.basic_models.actions.basic_actions import Action
+from core.basic_models.actions.basic_actions import Action, get_action_log_name
 from core.basic_models.actions.command import Command
 from core.basic_models.requirement.basic_requirements import Requirement
-from core.logging.logger_utils import log
+from core.logging.logger_utils import current_scenario_id, is_new_logs_enabled, log
 from core.model.base_user import BaseUser
 from core.model.factory import build_factory, list_factory
 from core.model.factory import factory
@@ -81,6 +81,8 @@ class BaseScenario:
 
     async def get_action_results(self, user, text_preprocessing_result,
                                  actions: list[Action], params: dict[str, Any] = None) -> list[Command]:
+        if is_new_logs_enabled(user):
+            return await self._get_action_results_with_summary(user, text_preprocessing_result, actions, params)
         results = []
         for action in actions:
             result = await action.run(user, text_preprocessing_result, params) or []
@@ -90,16 +92,70 @@ class BaseScenario:
 
             if result:
                 for command in result:
-                    if command.action_id:
-                        log_params = self._log_params()
-                        log_params["id"] = command.action_id
-                        log("external action id: %(id)s", user, log_params)
-
+                    self._log_external_action_id(user, command)
                     log_params = self._log_params()
                     log_params["name"] = command.name
                     log("action result name: %(name)s", user, log_params)
                 results.extend(result)
         return results
+
+    async def _get_action_results_with_summary(self, user, text_preprocessing_result,
+                                               actions: list[Action], params: dict[str, Any] = None) -> list[Command]:
+        """Одна запись на сценарий: «сценарий: actions a, b -> КОМАНДА». Действия-ветки (choice/else) пишут
+        переход сами и в сводку не попадают."""
+        results = []
+        summary: list[tuple[Action, list[Command] | None]] = []
+        token = current_scenario_id.set(self.id)
+        try:
+            for action in actions:
+                try:
+                    result = await action.run(user, text_preprocessing_result, params) or []
+                except Exception:
+                    summary.append((action, None))
+                    raise
+                summary.append((action, result))
+                for command in result:
+                    self._log_external_action_id(user, command)
+                results.extend(result)
+        finally:
+            current_scenario_id.reset(token)
+            self._log_actions_summary(user, summary)
+        return results
+
+    def _log_external_action_id(self, user, command: Command) -> None:
+        if command.action_id:
+            log_params = self._log_params()
+            log_params["id"] = command.action_id
+            log("external action id: %(id)s", user, log_params)
+
+    def _log_actions_summary(self, user, summary: list[tuple[Action, list[Command] | None]]) -> None:
+        summary = [(action, result) for action, result in summary if not getattr(action, "logs_chosen_branch", False)]
+        if not summary:
+            return
+        items = []
+        commands = []
+        for action, result in summary:
+            name = get_action_log_name(action)
+            if result is None:
+                items.append(f"{name} -> exception")
+            elif result:
+                names = [str(command.name) for command in result]
+                commands.extend(names)
+                items.append(f"{name} -> {names[0] if len(names) == 1 else '[' + ', '.join(names) + ']'}")
+            else:
+                items.append(name)
+        actions_summary = ", ".join(items)
+        if not commands and all(result is not None for _, result in summary):
+            actions_summary += " (no commands)"
+        log_params = self._log_params()
+        log_params.update({
+            "scenario_id": self.id,
+            "actions_summary": actions_summary,
+            "action_id": ", ".join(get_action_log_name(action) for action, _ in summary),
+            "class": ", ".join(action.__class__.__name__ for action, _ in summary),
+            "commands": ", ".join(commands),
+        })
+        log("%(scenario_id)s: actions %(actions_summary)s", user, log_params)
 
     @property
     def history(self):
