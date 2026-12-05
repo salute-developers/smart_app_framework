@@ -4,7 +4,7 @@ from typing import Any
 import scenarios.logging.logger_constants as log_const
 from core.basic_models.actions.command import Command
 from core.basic_models.scenarios.base_scenario import BaseScenario
-from core.logging.logger_utils import log
+from core.logging.logger_utils import field_key_logging, is_new_logs_enabled, log
 from core.monitoring.monitoring import monitoring
 from core.utils.masking_message import masking
 from scenarios.actions.action_params_names import REQUEST_FIELD
@@ -52,7 +52,10 @@ class FormFillingScenario(BaseScenario):
     def _check_field(self, text_preprocessing_result, user, params):
         form = user.forms[self.form_type]
         field = self._field(form, text_preprocessing_result, user, params)
-        return field.check_can_be_filled(text_preprocessing_result, user) if field else False
+        if not field:
+            return False
+        with field_key_logging(field.description.id, is_new_logs_enabled(user)):
+            return field.check_can_be_filled(text_preprocessing_result, user)
 
     def _field(self, form, text_preprocessing_result, user, params):
         return self._find_field(form, text_preprocessing_result, user, params)
@@ -77,14 +80,18 @@ class FormFillingScenario(BaseScenario):
     def _extract_by_field_filler(self, field_key, field_descr, text_normalization_result, user, params):
         result = {}
         check = field_descr.requirement.check(text_normalization_result, user, params)
-        log_params = self._log_params()
-        log_params["requirement"] = field_descr.requirement.__class__.__name__
-        log_params["check"] = check
-        log_params["field_key"] = field_key
-        message = "FormFillingScenario.extract: field %(field_key)s requirement %(requirement)s return value: %(check)s"
-        log(message, user, log_params)
+        new_logs_enabled = is_new_logs_enabled(user)
+        if not new_logs_enabled:
+            log_params = self._log_params()
+            log_params["requirement"] = field_descr.requirement.__class__.__name__
+            log_params["check"] = check
+            log_params["field_key"] = field_key
+            message = ("FormFillingScenario.extract: field %(field_key)s requirement %(requirement)s "
+                       "return value: %(check)s")
+            log(message, user, log_params)
         if check:
-            result[field_key] = field_descr.filler.run(user, text_normalization_result, params)
+            with field_key_logging(field_key, new_logs_enabled):
+                result[field_key] = field_descr.filler.run(user, text_normalization_result, params)
             event = Event(type=HistoryConstants.types.FIELD_EVENT,
                           scenario=self.root_id,
                           content={HistoryConstants.content_fields.FIELD: field_key},
@@ -167,8 +174,9 @@ class FormFillingScenario(BaseScenario):
                 log_const.KEY_NAME: log_const.SCENARIO_RESULT_VALUE,
                 "id": self.id
             }
-            message = "Finished scenario: %(id)s"
-            log(message, user, params)
+            if not is_new_logs_enabled(user):
+                message = "Finished scenario: %(id)s"
+                log(message, user, params)
             user.preprocessing_messages_for_scenarios.clear()
             action_messages = await self.get_action_results(user, text_preprocessing_result, actions, action_params)
             user.last_scenarios.delete(self.id)
@@ -179,6 +187,15 @@ class FormFillingScenario(BaseScenario):
     def _get_common_masking_fields(user) -> dict:
         """Get global masking fields from user settings from file with name template_settings."""
         return user.settings["template_settings"].get("masking_fields", {}) if user is not None else {}
+
+    @staticmethod
+    def _format_filled_data(data: dict) -> str | None:
+        filled = [(key, value) for key, value in data.items() if value is not None and value not in ("", [], {})]
+        if not filled:
+            return None
+        lines = [f"filled {len(filled)} of {len(data)}:"]
+        lines.extend(f"  {key} = {value!r}" for key, value in filled)
+        return "\n".join(lines)
 
     def _get_masked_params(self, data: dict, user) -> dict:
         """Masking data by global masking fields."""
@@ -192,9 +209,18 @@ class FormFillingScenario(BaseScenario):
         user.preprocessing_messages_for_scenarios.add(text_preprocessing_result)
 
         data_extracted = self._extract_data(form, text_preprocessing_result, user, params)
-        logging_params = {"data_extracted_str": str(self._get_masked_params(data_extracted, user))}
+        masked_data = self._get_masked_params(data_extracted, user)
+        logging_params = {"data_extracted_str": str(masked_data)}
         logging_params.update(self._log_params())
-        log("Extracted data=%(data_extracted_str)s", user, logging_params)
+        if is_new_logs_enabled(user):
+            if extracted_filled := self._format_filled_data(masked_data):
+                logging_params["scenario_id"] = self.id
+                logging_params["form_id"] = self.form_type
+                logging_params["extracted_filled"] = extracted_filled
+                log("Extracted data (scenario %(scenario_id)s, form %(form_id)s), %(extracted_filled)s",
+                    user, logging_params)
+        else:
+            log("Extracted data=%(data_extracted_str)s", user, logging_params)
 
         validation_error_msg = await self._validate_extracted_data(user, text_preprocessing_result,
                                                                    form, data_extracted, params)

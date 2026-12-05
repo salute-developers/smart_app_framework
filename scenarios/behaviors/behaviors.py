@@ -5,7 +5,7 @@ from time import time
 
 import scenarios.logging.logger_constants as log_const
 from core.basic_models.actions.command import Command
-from core.logging.logger_utils import log
+from core.logging.logger_utils import is_new_logs_enabled, log
 from core.names.field import APP_INFO
 from core.text_preprocessing.preprocessing_result import TextPreprocessingResult
 from core.utils.pickle_copy import pickle_deepcopy
@@ -76,18 +76,20 @@ class Behaviors:
             hostname=host,
         )
         self._callbacks[callback_id] = callback
-        log(f"behavior.add: adding behavior %({log_const.BEHAVIOR_ID_VALUE})s with scenario_id"
-            f" %({log_const.CHOSEN_SCENARIO_VALUE})s for callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s"
-            f" expiration_time: %(expiration_time)s.",
-            user=self._user,
-            params={
-                log_const.KEY_NAME: log_const.BEHAVIOR_ADD_VALUE,
-                log_const.BEHAVIOR_CALLBACK_ID_VALUE: callback_id,
-                log_const.BEHAVIOR_ID_VALUE: behavior_id,
-                log_const.CHOSEN_SCENARIO_VALUE: scenario_id,
-                "expiration_time": int(expiration_time),
-            },
-            )
+        # При new_logs_enabled этот лог объединён с логом локального таймаута в KafkaMainLoop.save_behavior_timeouts
+        if not is_new_logs_enabled(self._user):
+            log(f"behavior.add: adding behavior %({log_const.BEHAVIOR_ID_VALUE})s with scenario_id"
+                f" %({log_const.CHOSEN_SCENARIO_VALUE})s for callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s"
+                f" expiration_time: %(expiration_time)s.",
+                user=self._user,
+                params={
+                    log_const.KEY_NAME: log_const.BEHAVIOR_ADD_VALUE,
+                    log_const.BEHAVIOR_CALLBACK_ID_VALUE: callback_id,
+                    log_const.BEHAVIOR_ID_VALUE: behavior_id,
+                    log_const.CHOSEN_SCENARIO_VALUE: scenario_id,
+                    "expiration_time": int(expiration_time),
+                },
+                )
 
         behavior_description = self.descriptions[behavior_id]
         # add timer with now + behavior.timeout eval time
@@ -118,14 +120,18 @@ class Behaviors:
             "behavior_result": behavior_result,
         }
 
-        log(
-            f"{self.__class__.__name__}.{behavior_result}:"
-            f" found valid behavior %({log_const.BEHAVIOR_ID_VALUE})s with"
-            f" scenario_id %({log_const.CHOSEN_SCENARIO_VALUE})s for"
-            f" callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s with to_message_name %(to_message_name)s",
-            user=self._user,
-            params=log_params,
-        )
+        if is_new_logs_enabled(self._user):
+            message = f"Behavior %({log_const.BEHAVIOR_ID_VALUE})s {behavior_result} on %(to_message_name)s"
+            if callback.scenario_id is not None:
+                message += f", scenario %({log_const.CHOSEN_SCENARIO_VALUE})s"
+        else:
+            message = (
+                f"{self.__class__.__name__}.{behavior_result}:"
+                f" found valid behavior %({log_const.BEHAVIOR_ID_VALUE})s with"
+                f" scenario_id %({log_const.CHOSEN_SCENARIO_VALUE})s for"
+                f" callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s with to_message_name %(to_message_name)s"
+            )
+        log(message, user=self._user, params=log_params)
 
     async def success(self, callback_id: str) -> list[Command]:
         callback = self._get_callback(callback_id)
@@ -225,6 +231,9 @@ class Behaviors:
     def _get_callback(self, callback_id):
         callback = self._callbacks.get(callback_id)
         return callback
+
+    def get_callback(self, callback_id):
+        return self._get_callback(callback_id)
 
     def has_callback(self, callback_id):
         callback = self._get_callback(callback_id)

@@ -6,7 +6,7 @@ from core.model.queued_objects.limited_queued_hashable_objects_description impor
     LimitedQueuedHashableObjectsDescription
 from core.model.queued_objects.limited_queued_hashable_objects import LimitedQueuedHashableObjects, \
     LimitedQueuedHashableObjectsItems
-from core.logging.logger_utils import log
+from core.logging.logger_utils import is_new_logs_enabled, log
 from core.model.field import Field
 from core.model.model import Model
 from core.basic_models.parametrizers.parametrizer import BasicParametrizer
@@ -58,8 +58,12 @@ class BaseUser(Model):
     def raw_str(self):
         # Attention: non-serializable objects will become str with error message
         raw = json.dumps(self.raw, default=lambda o: f"<non-serializable: {type(o).__qualname__}>")
-        log("%(class_name)s.raw USER %(uid)s SAVE db_version = %(db_version)s. "
-            "Saving User %(uid)s. Serialized utf8 json length is %(user_length)s symbols.", self,
+        if is_new_logs_enabled(self):
+            message = "%(class_name)s SAVE user %(uid)s: db_version = %(db_version)s, user_length = %(user_length)s."
+        else:
+            message = ("%(class_name)s.raw USER %(uid)s SAVE db_version = %(db_version)s. "
+                       "Saving User %(uid)s. Serialized utf8 json length is %(user_length)s symbols.")
+        log(message, self,
             {"db_version": str(self.private_vars.get(self.USER_DB_VERSION)),
              "uid": str(self.id), "user_length": len(raw),
              KEY_NAME: "user_save"})

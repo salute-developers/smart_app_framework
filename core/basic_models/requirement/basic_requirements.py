@@ -12,7 +12,7 @@ from croniter import croniter
 import core.logging.logger_constants as log_const
 from core.basic_models.classifiers.basic_classifiers import Classifier, ExternalClassifier
 from core.basic_models.operators.operators import Operator
-from core.logging.logger_utils import log, log_classifier_result
+from core.logging.logger_utils import exception_text, is_new_logs_enabled, log, log_classifier_result
 from core.model.base_user import BaseUser
 from core.model.factory import build_factory, list_factory, factory
 from core.model.registered import Registered
@@ -108,9 +108,15 @@ class Requirement:
         log_params = self._log_params()
         log_params["masked_message"] = str(user.message.masked_value)
         log_params["result"] = result
-        log("exc_handler: Requirement FAILED to check. Return %(result)s. MESSAGE: %(masked_message)s.",
-            user, log_params,
-            level="ERROR", exc_info=True)
+        if is_new_logs_enabled(user):
+            items = getattr(self, "items", None)
+            log_params["requirement_id"] = (self.id or (items.get("type") if isinstance(items, dict) else None)
+                                            or self.__class__.__name__)
+            log_params["exception"] = exception_text()
+            message = "exc_handler: requirement %(requirement_id)s failed to check: %(exception)s. Return %(result)s."
+        else:
+            message = "exc_handler: Requirement FAILED to check. Return %(result)s. MESSAGE: %(masked_message)s."
+        log(message, user, log_params, level="ERROR", exc_info=True)
         return result
 
     @cached_property

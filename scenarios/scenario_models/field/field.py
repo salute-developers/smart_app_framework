@@ -1,4 +1,4 @@
-from core.logging.logger_utils import log
+from core.logging.logger_utils import is_new_logs_enabled, log
 from core.model.registered import Registered
 from core.utils.masking_message import masking
 
@@ -59,6 +59,8 @@ class BasicField:
 
     def _set_value(self, value):
         self._value = value
+        if is_new_logs_enabled(self._user):
+            return
         dict_value = {self.description.name: value}
         masked_dict_value = masking(dict_value, self._masking_fields)
         message = "%(class_name)s: %(description_id)s filled by value: %(field_value)s"

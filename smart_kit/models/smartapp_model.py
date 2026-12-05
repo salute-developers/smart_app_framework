@@ -3,7 +3,7 @@ import traceback
 
 from core.basic_models.actions.command import Command
 from core.descriptions.descriptions import Descriptions
-from core.logging.logger_utils import log
+from core.logging.logger_utils import exception_text, is_new_logs_enabled, log, user_logging
 from core.message.from_message import SmartAppFromMessage
 from core.utils.exception_handlers import exc_handler
 
@@ -77,7 +77,8 @@ class SmartAppModel:
         handler = self.get_handler(message.type)
 
         if not user.load_error:
-            commands = await handler.run(message.payload, user)
+            with user_logging(user):
+                commands = await handler.run(message.payload, user)
         else:
             log("Error in loading user data", user, level="ERROR", exc_info=True)
             raise Exception("Error in loading user data")
@@ -91,8 +92,13 @@ class SmartAppModel:
                   "message_id": user.message.incremental_id,
                   "masked_message": user.message.masked_value}
 
-        log("exc_handler: Failed to process message. Exception occurred. Fail in MESSAGE: %(masked_message)s",
-            user, params, level="ERROR", exc_info=True)
+        if is_new_logs_enabled(user):
+            params["message_name"] = user.message.type
+            params["exception"] = exception_text()
+            message = "exc_handler: Failed to process message %(message_name)s: %(exception)s"
+        else:
+            message = "exc_handler: Failed to process message. Exception occurred. Fail in MESSAGE: %(masked_message)s"
+        log(message, user, params, level="ERROR", exc_info=True)
 
         callback_action_params = get_callback_action_params(user)
         exc_type, exc_value, exc_traceback = sys.exc_info()

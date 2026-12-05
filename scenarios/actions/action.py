@@ -5,13 +5,13 @@ import time
 from functools import cached_property
 from typing import Any
 
-from core.basic_models.actions.basic_actions import Action
+from core.basic_models.actions.basic_actions import Action, log_chosen_branch
 from core.basic_models.actions.command import Command
 from core.basic_models.actions.string_actions import StringAction
 from core.basic_models.parametrizers.parametrizer import BasicParametrizer
 from core.basic_models.requirement.basic_requirements import Requirement
 from core.configs.global_constants import CALLBACK_ID_HEADER, SAVED_BEHAVIOR_PARAMS_FIELDS
-from core.logging.logger_utils import log
+from core.logging.logger_utils import is_new_logs_enabled, log
 from core.model.factory import factory, list_factory
 from core.text_preprocessing.base import BaseTextPreprocessingResult
 from core.text_preprocessing.preprocessing_result import TextPreprocessingResult
@@ -278,6 +278,7 @@ class RunLastScenarioAction(Action):
 
 
 class ChoiceScenarioAction(Action):
+    logs_chosen_branch = True
     FIELD_SCENARIOS_KEY = "scenarios"
     FIELD_ELSE_KEY = "else_action"
     FIELD_REQUIREMENT_KEY = "requirement"
@@ -308,15 +309,24 @@ class ChoiceScenarioAction(Action):
         commands = []
         choice_is_made = False
 
-        for scenario, requirement in zip(self._scenarios, self.requirement_items):
+        failed = []
+        for index, (scenario, requirement) in enumerate(zip(self._scenarios, self.requirement_items), 1):
             check_res = requirement.check(text_preprocessing_result, user, params)
             if check_res:
+                if is_new_logs_enabled(user):
+                    log_chosen_branch(self, user, None, passed=requirement, failed=failed, option=index,
+                                      options_count=len(self._scenarios), scenario=str(scenario.get("scenario")))
                 commands.extend(await RunScenarioAction(items=scenario).run(user, text_preprocessing_result, params))
                 choice_is_made = True
                 break
+            failed.append(requirement)
 
         if not choice_is_made and self._else_item:
+            if is_new_logs_enabled(user):
+                log_chosen_branch(self, user, self.else_item, failed=failed)
             commands.extend(await self.else_item.run(user, text_preprocessing_result, params) or [])
+        elif not choice_is_made and is_new_logs_enabled(user):
+            log_chosen_branch(self, user, None, failed=failed)
 
         return commands
 
@@ -461,10 +471,11 @@ class ProcessBehaviorAction(Action):
         commands = []
         callback_id = user.message.callback_id
 
-        log(f"%(class_name)s.run: got callback_id %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s.",
-            params={log_const.KEY_NAME: "process_behavior_action",
-                    "class_name": self.__class__.__name__,
-                    log_const.BEHAVIOR_CALLBACK_ID_VALUE: callback_id}, user=user)
+        if not is_new_logs_enabled(user):
+            log(f"%(class_name)s.run: got callback_id %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s.",
+                params={log_const.KEY_NAME: "process_behavior_action",
+                        "class_name": self.__class__.__name__,
+                        log_const.BEHAVIOR_CALLBACK_ID_VALUE: callback_id}, user=user)
 
         if not user.behaviors.has_callback(callback_id):
             log(f"%(class_name)s.run: user.behaviors has no callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s.",

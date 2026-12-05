@@ -16,7 +16,7 @@ import core.basic_models.classifiers.classifiers_constants as cls_const
 import core.logging.logger_constants as core_log_const
 import scenarios.logging.logger_constants as log_const
 from core.basic_models.classifiers.basic_classifiers import Classifier, ExternalClassifier
-from core.logging.logger_utils import log, log_classifier_result
+from core.logging.logger_utils import current_field_key, exception_text, is_new_logs_enabled, log, log_classifier_result
 from core.model.factory import build_factory
 from core.model.factory import factory
 from core.model.factory import list_factory
@@ -56,10 +56,18 @@ class FieldFillerDescription:
         return None
 
     def on_extract_error(self, text_preprocessing_result, user, params=None):
-        log(f"exc_handler: {self.__class__.__name__} failed to extract. Return None. MESSAGE: %(masked_message)s.",
-            user,
-            {log_const.KEY_NAME: core_log_const.HANDLED_EXCEPTION_VALUE, "masked_message": user.message.masked_value},
-            level="ERROR", exc_info=True)
+        log_params = {log_const.KEY_NAME: core_log_const.HANDLED_EXCEPTION_VALUE,
+                      "masked_message": user.message.masked_value}
+        if is_new_logs_enabled(user):
+            log_params["filler"] = self.__class__.__name__
+            log_params["exception"] = exception_text()
+            message = "exc_handler: filler %(filler)s failed to extract: %(exception)s. Return None."
+            if current_field_key.get() is not None:
+                message = "exc_handler: %(field_key)s: filler %(filler)s failed to extract: %(exception)s. Return None."
+        else:
+            message = (f"exc_handler: {self.__class__.__name__} failed to extract. Return None. "
+                       "MESSAGE: %(masked_message)s.")
+        log(message, user, log_params, level="ERROR", exc_info=True)
         return None
 
     def run(self, user: User, text_preprocessing_result: BaseTextPreprocessingResult,
@@ -499,14 +507,22 @@ class ApproveFiller(FieldFillerDescription):
             params = self._log_params()
             params["tokenized_string"] = text_preprocessing_result.tokenized_string
             params["yes_words"] = self.yes_words_normalized
-            message = "Filler: %(filler)s, normalized_text: %(tokenized_string)s, self.yes_words: %(yes_words)s"
+            if is_new_logs_enabled(user):
+                message = "Filler: %(filler)s: yes, \"%(tokenized_string)s\" is in yes_words"
+            else:
+                message = "Filler: %(filler)s, normalized_text: %(tokenized_string)s, self.yes_words: %(yes_words)s"
             log(message, user, params)
             response = True
         elif text_preprocessing_result.words_tokenized_set.intersection(self.no_words_normalized):
             params = self._log_params()
             params["tokenized_string"] = text_preprocessing_result.words_tokenized_set
             params["no_words"] = self.no_words_normalized
-            message = "Filler: %(filler)s, normalized_text: %(tokenized_string)s, self.no_words: %(no_words)s"
+            if is_new_logs_enabled(user):
+                params["matched_no_words"] = sorted(
+                    text_preprocessing_result.words_tokenized_set & self.no_words_normalized)
+                message = "Filler: %(filler)s: no, matched no_words %(matched_no_words)s"
+            else:
+                message = "Filler: %(filler)s, normalized_text: %(tokenized_string)s, self.no_words: %(no_words)s"
             log(message, user, params)
             response = False
         else:
