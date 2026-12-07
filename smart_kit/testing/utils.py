@@ -4,6 +4,7 @@ import types
 
 import requests
 
+from smart_kit.configs import get_app_config
 from smart_kit.text_preprocessing.http_text_normalizer import NormalizationError
 
 
@@ -97,8 +98,6 @@ class Environment(TypeCastByAnnotation):
     exclude = ("as_dict",)
 
     def __init__(self):
-        from smart_kit.configs import get_app_config
-
         self.__message = {"original_text": ""}
         self.character_appeal = "official"
         self.character_gender = "male"
@@ -186,7 +185,6 @@ class Environment(TypeCastByAnnotation):
 
     @text.setter
     def text(self, value):
-        from smart_kit.configs import get_app_config
         config = get_app_config()
 
         try:
@@ -212,3 +210,172 @@ class Environment(TypeCastByAnnotation):
 
 class Settings(TypeCastByAnnotation):
     DISPLAY_RAW: bool = False
+
+
+class BaseEnvironment(Environment):
+    """Базовый Environment, который используется в тестах и локальном тестировании"""
+    def __init__(self):
+        super().__init__()
+        self.__message = {
+            "original_text": "",
+            "normalized_text": "",
+            "tokenized_elements_list": []
+        }
+        self.alarms = []
+        self.timers = []
+        self.playing = None
+        self.music_alarm = {}
+        self.battery = {}
+        self.screen_enabled = None
+        self.system_name = ""
+        self.application_id = ""
+        self.project_id = ""
+        self.frontend_endpoint = ""
+        self.current_app_app_info = {
+            "systemName": "",
+            "applicationId": "",
+            "frontendEndpoint": "",
+            "frontendType": "",
+        }
+        self.current_app_state = {}
+        self.device_additional_info_sdk_version = None
+        self.background_apps = []
+        self.feature_launcher = {}
+        self.ui_family = ""
+        self.frontend_type = ""
+        self.inner_entities = []
+        self.server_action_id = None
+        self.server_action_parameters = None
+        self.ner_prediction = []
+        self.text_preprocessing_result = None
+        self.capabilities_state = {}
+        self.character_appeal = "no_official"
+        self.character_gender = "female"
+        self.character_id = "joy"
+        self.character_name = "Джой"
+        self.intent = "weather"
+        self.device_surface = ""
+        self.device_id = "303042325001000010310c11"
+        self.device_model = ""
+        self.device_capabilities_led_display_available = False
+        self.led_display_turned_on = False
+        self.soundbar_active = None
+        self.soundbar_members = []
+        self.inner_entities = []
+        self.function_call_name = ""
+        self.function_call_arguments = {}
+        self.function_call_processed_arguments = {}
+        self.gigachat_func = None
+        self.location = {
+            "accuracy": 11.8159999847412,
+            "lat": 43.481281,
+            "lon": 43.5747739,
+            "source": "fused",
+            "timestamp": 1720774947143,
+        }
+        self.reverse_geocoding = {
+            "city": "Нальчик",
+            "city_id": 23572330,
+            "country": "Россия",
+            "region": "Кабардино-Балкарская Республика",
+            "region_id": 23026561,
+            "subregion": "Нальчик",
+            "subregion_id": 23570786,
+        }
+        self.meta_time_timezone_id = "Europe/Moscow"
+        self.meta_time_timezone_offset_sec = 10800
+        self.meta_time = {}
+        self.meta_permissions = {}
+        self.reminders_playing = False
+        self.reminders_playing_ids = []
+        self.user_sub = ""
+        self.uuid_uuid = "some uuid.uuid"
+        self.baby_monitor_type = "parent"
+        self.baby_monitor_monitor_enabled = False
+        self.baby_monitor_confirmation_required = False
+        self.baby_monitor_remote_devices = []
+
+    @property
+    def as_dict(self):
+        as_dict_result = super().as_dict
+        if self.message_name == "SERVER_ACTION" or all([
+                self.server_action_id is not None,
+                self.server_action_parameters is not None
+        ]):
+            as_dict_result["payload"]["server_action"] = {
+                "action_id": self.server_action_id,
+                "parameters": self.server_action_parameters,
+            }
+        if self.gigachat_func:
+            as_dict_result["payload"]["function_call"] = self.gigachat_func
+        if not self.meta_time:
+            self.meta_time = {
+                "timezone_id": self.meta_time_timezone_id,
+                "timezone_offset_sec": self.meta_time_timezone_offset_sec,
+                "timestamp": self.meta_time_timestamp,
+            }
+        as_dict_result["payload"]["feature_launcher"] = self.feature_launcher
+        as_dict_result["payload"]["app_info"] = {
+            "systemName": self.system_name,
+            "applicationId": self.application_id,
+            "projectId": self.project_id,
+            "frontendEndpoint": self.frontend_endpoint,
+            "frontendType": self.frontend_type,
+        }
+        as_dict_result["payload"]["annotations"] = {"ner_prediction": self.ner_prediction}
+        as_dict_result["payload"]["device"].update({
+            "additionalInfo": {
+                "sdk_version": self.device_additional_info_sdk_version,
+                "uiFamily": self.ui_family,
+            },
+            "deviceModel": self.device_model,
+            "deviceId": self.device_id,
+            "capabilities": {
+                "led_display": {
+                    "available": self.device_capabilities_led_display_available
+                }
+            }
+        })
+        as_dict_result["payload"]["inner_entities"] = self.inner_entities
+        as_dict_result["payload"]["meta"].update({
+            "location": self.location,
+            "battery": self.battery,
+            "alarm": {
+                "alarms": self.alarms,
+                "alarmsCounter": 0,
+                "clocks": [],
+                "playing": self.playing,
+                "timers": self.timers,
+                "music_alarm": self.music_alarm
+            },
+            "features": {
+                "screen": {
+                    "enabled": self.screen_enabled
+                }
+            },
+            "current_app": {
+                "app_info": self.current_app_app_info,
+                "state": self.current_app_state,
+            },
+            "time": self.meta_time,
+            "background_apps": self.background_apps,
+            "deviceGroups": {
+                "soundBar": {
+                    "id": "3d2ca7b1-1560-4966-8be3-ad22346c98c4",
+                    "members": self.soundbar_members,
+                    "properties": {
+                        "active": self.soundbar_active
+                    }
+                }
+            },
+            "permissions": self.meta_permissions
+        })
+        as_dict_result["payload"]["reverseGeocoding"] = self.reverse_geocoding
+
+        if self.function_call_name:
+            as_dict_result["payload"]["function_call"] = {
+                "name": self.function_call_name,
+                "arguments": self.function_call_arguments,
+                "processed_arguments": self.function_call_processed_arguments
+            }
+        return as_dict_result

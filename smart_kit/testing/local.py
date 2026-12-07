@@ -5,7 +5,7 @@ import cmd
 import json
 import os
 import pprint
-from typing import Any
+from typing import Any, Optional
 from functools import cached_property
 
 from core.descriptions.descriptions import Descriptions
@@ -199,3 +199,87 @@ class CLInterface(cmd.Cmd):
         for var_name, var_value in self.lt_settings.items():
             print(f"\t{var_name} {var_value}")
         # DRY!
+
+
+class BaseCLInterface(CLInterface):
+    def preloop(self):
+        if len(self.available_scenarios) == 0:
+            print("Нет доступных сценариев.")
+            exit(0)
+
+        # -- Кастомное
+        if not self.environment.intent:
+            self.environment.intent = self.available_scenarios[0]
+        # --
+        print("Текущий сценарий: ", self.environment.intent)
+
+    def preprocess_message(self, _input: str) -> None:
+        pass
+
+    def after_process_message_recurse(self, answer) -> Optional[list]:
+        respond = self.after_process_message(answer)
+        if respond:
+            # -- Кастомное
+            if answer.request_data.get("app_callback_id"):
+                headers = (("app_callback_id", answer.request_data["app_callback_id"].encode()),)
+            else:
+                headers = ()
+            # --
+            respond = json.loads(respond)
+            if self.lt_settings.DISPLAY_RAW:
+                print(respond)
+            user, new_answers = self.process_message(respond, headers)
+            self.user_data = user.raw_str
+            new_answers = combine_commands(new_answers, user)
+            new_answers_extended = []
+            for new_answer in new_answers:
+                new_answers_extended = self.after_process_message_recurse(new_answer)
+            if new_answers_extended:
+                new_answers.extend(new_answers_extended)
+            return new_answers
+        return []
+
+    def _process_message(self):
+        if self.lt_settings.DISPLAY_RAW:
+            pprint.pprint(self.environment.as_dict)
+
+        user, answers = self.process_message(self.environment.as_dict)
+        self.user_data = user.raw_str
+
+        answers = combine_commands(answers, user)
+        for answer in answers:
+            if self.lt_settings.DISPLAY_RAW:
+                pprint.pprint(answer.raw)
+            new_answers = self.after_process_message_recurse(answer)
+            answers.extend(new_answers or [])
+
+        if not answers:
+            print("Нет ответа")
+            return
+
+        for answer in answers:
+            ans = answer.raw
+            print(f"{ans}\nrequest type: {answer.request_type}\n")
+            if ans["messageName"] == "DATA_FOR_GIGACHAT":
+                function_result = ans["payload"]["function_result"]["content"]
+                print("FUNCTION CONTENT:\n")
+                pprint.pprint(json.loads(function_result))
+            if ans["messageName"] == "ANSWER_TO_USER":
+                params = ans["payload"]
+                intent = params.get("intent")
+                if intent:
+                    self.environment.intent = intent
+            if self.lt_settings.DISPLAY_RAW:
+                pprint.pprint(answer.raw)
+
+    def default(self, _input: str):
+        # -- Кастомное
+        self.preprocess_message(_input)
+        # --
+        # if _input.startswith("full_request"):
+        #     (prefix, file_name, _) = (_input + ' ').split(" ", 2)
+        #     self.environment = FullRequest(file_name)
+        # else:
+        self.environment.text = _input
+        self.environment.message_id += 1
+        self._process_message()
