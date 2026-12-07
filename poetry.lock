@@ -7,7 +7,7 @@ description = "Abseil Python Common Libraries, see https://github.com/abseil/abs
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "absl_py-2.4.0-py3-none-any.whl", hash = "sha256:88476fd881ca8aab94ffa78b7b6c632a782ab3ba1cd19c9bd423abc4fb4cd28d"},
     {file = "absl_py-2.4.0.tar.gz", hash = "sha256:8c6af82722b35cf71e0f4d1d47dcaebfff286e27110a99fc359349b247dfb5d4"},
@@ -199,7 +199,6 @@ files = [
 [package.dependencies]
 aiohappyeyeballs = ">=2.5.0"
 aiosignal = ">=1.4.0"
-async-timeout = {version = ">=4.0,<6.0", markers = "python_version < \"3.11\""}
 attrs = ">=17.3.0"
 frozenlist = ">=1.1.1"
 multidict = ">=4.5,<8.0"
@@ -313,7 +312,7 @@ description = "An AST unparser for Python"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "astunparse-1.6.3-py2.py3-none-any.whl", hash = "sha256:c2652417f2c8b5bb325c885ae329bdf3f86424075c4fd1a128674bc6fba4b8e8"},
     {file = "astunparse-1.6.3.tar.gz", hash = "sha256:5ad93a8456f0d084c3456d059fd9a92cce667963232cbf763eac3bc5b7940872"},
@@ -337,33 +336,11 @@ files = [
 
 [[package]]
 name = "attrs"
-version = "23.2.0"
-description = "Classes Without Boilerplate"
-optional = false
-python-versions = ">=3.7"
-groups = ["main"]
-markers = "python_version == \"3.10\""
-files = [
-    {file = "attrs-23.2.0-py3-none-any.whl", hash = "sha256:99b87a485a5820b23b879f04c2305b44b951b502fd64be915879d77a7e8fc6f1"},
-    {file = "attrs-23.2.0.tar.gz", hash = "sha256:935dc3b529c262f6cf76e50877d35a4bd3c1de194fd41f47a2b7ae8f19971f30"},
-]
-
-[package.extras]
-cov = ["attrs[tests]", "coverage[toml] (>=5.3)"]
-dev = ["attrs[tests]", "pre-commit"]
-docs = ["furo", "myst-parser", "sphinx", "sphinx-notfound-page", "sphinxcontrib-towncrier", "towncrier", "zope-interface"]
-tests = ["attrs[tests-no-zope]", "zope-interface"]
-tests-mypy = ["mypy (>=1.6) ; platform_python_implementation == \"CPython\" and python_version >= \"3.8\"", "pytest-mypy-plugins ; platform_python_implementation == \"CPython\" and python_version >= \"3.8\""]
-tests-no-zope = ["attrs[tests-mypy]", "cloudpickle ; platform_python_implementation == \"CPython\"", "hypothesis", "pympler", "pytest (>=4.3.0)", "pytest-xdist[psutil]"]
-
-[[package]]
-name = "attrs"
 version = "26.1.0"
 description = "Classes Without Boilerplate"
 optional = false
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "python_version >= \"3.11\""
 files = [
     {file = "attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"},
     {file = "attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32"},
@@ -428,8 +405,6 @@ packaging = ">=22.0"
 pathspec = ">=1.0.0"
 platformdirs = ">=2"
 pytokens = ">=0.4.0,<0.5.0"
-tomli = {version = ">=1.1.0", markers = "python_version < \"3.11\""}
-typing-extensions = {version = ">=4.0.1", markers = "python_version < \"3.11\""}
 
 [package.extras]
 colorama = ["colorama (>=0.4.3)"]
@@ -508,7 +483,7 @@ description = "Foreign Function Interface for Python calling C code."
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and platform_python_implementation != \"PyPy\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and platform_python_implementation != \"PyPy\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "cffi-2.0.0-cp310-cp310-macosx_10_13_x86_64.whl", hash = "sha256:0cf2d91ecc3fcc0625c2c530fe004f82c110405f101548512cce44322fa8ac44"},
     {file = "cffi-2.0.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:f73b96c41e3b2adedc34a7356e64c8eb96e03a3782b535e043a986276ce12a49"},
@@ -779,21 +754,6 @@ files = [
 ]
 
 [[package]]
-name = "contextvars"
-version = "2.4"
-description = "PEP 567 Backport"
-optional = false
-python-versions = "*"
-groups = ["main"]
-markers = "python_version == \"3.10\""
-files = [
-    {file = "contextvars-2.4.tar.gz", hash = "sha256:f38c908aaa59c14335eeea12abea5f443646216c4e29380d7bf34d2018e2c39e"},
-]
-
-[package.dependencies]
-immutables = ">=0.9"
-
-[[package]]
 name = "croniter"
 version = "1.3.7"
 description = "croniter provides iteration for datetime object with cron like format"
@@ -815,7 +775,7 @@ description = "cryptography is a package which provides cryptographic recipes an
 optional = true
 python-versions = "!=3.9.0,!=3.9.1,>=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "cryptography-46.0.6-cp311-abi3-macosx_10_9_universal2.whl", hash = "sha256:64235194bad039a10bb6d2d930ab3323baaec67e2ce36215fd0952fad0930ca8"},
     {file = "cryptography-46.0.6-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:26031f1e5ca62fcb9d1fcb34b2b60b390d1aacaa15dc8b895a9ed00968b97b30"},
@@ -870,7 +830,6 @@ files = [
 
 [package.dependencies]
 cffi = {version = ">=2.0.0", markers = "python_full_version >= \"3.9.0\" and platform_python_implementation != \"PyPy\""}
-typing-extensions = {version = ">=4.13.2", markers = "python_full_version < \"3.11.0\""}
 
 [package.extras]
 docs = ["sphinx (>=5.3.0)", "sphinx-inline-tabs", "sphinx-rtd-theme (>=3.0.0)"]
@@ -957,7 +916,7 @@ description = "The FlatBuffers serialization format for Python"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "flatbuffers-25.12.19-py2.py3-none-any.whl", hash = "sha256:7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"},
 ]
@@ -1124,7 +1083,7 @@ description = "Python AST that abstracts the underlying Python version"
 optional = true
 python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "gast-0.4.0-py3-none-any.whl", hash = "sha256:b7adcdd5adbebf1adf17378da5ba3f543684dbec47b1cda1f3997e573cd542c4"},
     {file = "gast-0.4.0.tar.gz", hash = "sha256:40feb7b8b8434785585ab224d1568b857edb18297e5a3047f1ba012bc83b42c1"},
@@ -1137,7 +1096,7 @@ description = "Google Authentication Library"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "google_auth-2.49.1-py3-none-any.whl", hash = "sha256:195ebe3dca18eddd1b3db5edc5189b76c13e96f29e73043b923ebcf3f1a860f7"},
     {file = "google_auth-2.49.1.tar.gz", hash = "sha256:16d40da1c3c5a0533f57d268fe72e0ebb0ae1cc3b567024122651c045d879b64"},
@@ -1166,7 +1125,7 @@ description = "Google Authentication Library"
 optional = true
 python-versions = ">=3.6"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "google-auth-oauthlib-1.0.0.tar.gz", hash = "sha256:e375064964820b47221a7e1b7ee1fd77051b6323c3f9e3e19785f78ab67ecfc5"},
     {file = "google_auth_oauthlib-1.0.0-py2.py3-none-any.whl", hash = "sha256:95880ca704928c300f48194d1770cf5b1462835b6e49db61445a520f793fd5fb"},
@@ -1186,7 +1145,7 @@ description = "pasta is an AST-based Python refactoring library"
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "google-pasta-0.2.0.tar.gz", hash = "sha256:c9f2c8dfc8f96d0d5808299920721be30c9eec37f2389f28904f454565c8a16e"},
     {file = "google_pasta-0.2.0-py2-none-any.whl", hash = "sha256:4612951da876b1a10fe3960d7226f0c7682cf901e16ac06e473b267a5afa8954"},
@@ -1220,7 +1179,7 @@ description = "HTTP/2-based RPC framework"
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "grpcio-1.80.0-cp310-cp310-linux_armv7l.whl", hash = "sha256:886457a7768e408cdce226ad1ca67d2958917d306523a0e21e1a2fdaa75c9c9c"},
     {file = "grpcio-1.80.0-cp310-cp310-macosx_11_0_universal2.whl", hash = "sha256:7b641fc3f1dc647bfd80bd713addc68f6d145956f64677e56d9ebafc0bd72388"},
@@ -1298,7 +1257,7 @@ description = "Read and write HDF5 files from Python"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "h5py-3.16.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:e06f864bedb2c8e7c1358e6c73af48519e317457c444d6f3d332bb4e8fa6d7d9"},
     {file = "h5py-3.16.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:ec86d4fffd87a0f4cb3d5796ceb5a50123a2a6d99b43e616e5504e66a953eca3"},
@@ -1401,69 +1360,6 @@ files = [
 all = ["flake8 (>=7.1.1)", "mypy (>=1.11.2)", "pytest (>=8.3.2)", "ruff (>=0.6.2)"]
 
 [[package]]
-name = "immutables"
-version = "0.21"
-description = "Immutable Collections"
-optional = false
-python-versions = ">=3.8.0"
-groups = ["main"]
-markers = "python_version == \"3.10\""
-files = [
-    {file = "immutables-0.21-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:14cb09d4f4577ad9ab8770a340dc2158e0a5ab5775cb34c75960167a31104212"},
-    {file = "immutables-0.21-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:22ba593f95044ac60d2af463f3dc86cd0e223f8c51df85dff65d663d93e19f51"},
-    {file = "immutables-0.21-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:25afc81a7bcf26c8364f85e52a14e0095344343e79493c73b0e9a765310a0bed"},
-    {file = "immutables-0.21-cp310-cp310-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:eac6e2868567289f88c6810f296940c328a1d38c9abc841eed04963102a27d12"},
-    {file = "immutables-0.21-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:ba8bca21a1d034f4577ede1e9553a681dd01199c06b563f1a8316f2623b64985"},
-    {file = "immutables-0.21-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:39337bfb42f83dd787a81e2d00e90efa17c4a39a9cf1210b8a50dafe32438aae"},
-    {file = "immutables-0.21-cp310-cp310-win32.whl", hash = "sha256:b24aa98f6cdae4ba15baf3aa00e84223bafcd0d3fd7f0443474527ec951845e1"},
-    {file = "immutables-0.21-cp310-cp310-win_amd64.whl", hash = "sha256:715f8e5f8e1c35f036f9ac62eaf8b672eec1cdc2b4f9b73864cc64eccc76661c"},
-    {file = "immutables-0.21-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:5d780c38067047911a2e06a86ba063ba0055618ab5573c8198ef3f368e321303"},
-    {file = "immutables-0.21-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:9aab9d0f0016f6e0bfe7e4a4cb831ef20063da6468b1bbc71d06ef285781ee9e"},
-    {file = "immutables-0.21-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:7ff83390b05d3372acb9a0c928f6cc20c78e74ca20ed88eb941f84a63b65e444"},
-    {file = "immutables-0.21-cp311-cp311-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:d01497713e71509c4481ffccdbe3a47b94969345f4e92f814d6626f7c0a4c304"},
-    {file = "immutables-0.21-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:bc7844c9fbb5bece5bfdf2bf8ea74d308f42f40b0665fd25c58abf56d7db024a"},
-    {file = "immutables-0.21-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:984106fa4345efd9f96de22e9949fc97bac8598bdebee03c20b2497a88bff3b7"},
-    {file = "immutables-0.21-cp311-cp311-win32.whl", hash = "sha256:1bdb5200518518601377e4877d5034e7c535e9ea8a9d601ed8b0eedef0c7becd"},
-    {file = "immutables-0.21-cp311-cp311-win_amd64.whl", hash = "sha256:dd00c34f431c54c95e7b84bfdbdeacb4f039a6a24eb0c1f7aa4b168bb9a6ad0a"},
-    {file = "immutables-0.21-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:ef1ed262094b755903122c3c3a83ad0e0d5c3ab7887cda12b2fe878769d1ee0d"},
-    {file = "immutables-0.21-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:ce604f81d9d8f26e60b52ebcb56bb5c0462c8ea50fb17868487d15f048a2f13e"},
-    {file = "immutables-0.21-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:b48b116aaca4500398058b5a87814857a60c4cb09417fecc12d7da0f5639b73d"},
-    {file = "immutables-0.21-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:dad7c0c74b285cc0e555ec0e97acbdc6f1862fcd16b99abd612df3243732e741"},
-    {file = "immutables-0.21-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:e44346e2221a5a676c880ca8e0e6429fa24d1a4ae562573f5c04d7f2e759b030"},
-    {file = "immutables-0.21-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:8b10139b529a460e53fe8be699ebd848c54c8a33ebe67763bcfcc809a475a26f"},
-    {file = "immutables-0.21-cp312-cp312-win32.whl", hash = "sha256:fc512d808662614feb17d2d92e98f611d69669a98c7af15910acf1dc72737038"},
-    {file = "immutables-0.21-cp312-cp312-win_amd64.whl", hash = "sha256:461dcb0f58a131045155e52a2c43de6ec2fe5ba19bdced6858a3abb63cee5111"},
-    {file = "immutables-0.21-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:79674b51aa8dd983f9ac55f7f67b433b1df84a6b4f28ab860588389a5659485b"},
-    {file = "immutables-0.21-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:93c8350f8f7d0d9693f708229d9d0578e6f3b785ce6da4bced1da97137aacfad"},
-    {file = "immutables-0.21-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:583d2a63e444ce1538cc2bda56ae1f4a1a11473dbc0377c82b516bc7eec3b81e"},
-    {file = "immutables-0.21-cp313-cp313-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:b274a52da9b106db55eceb93fc1aea858c4e6f4740189e3548e38613eafc2021"},
-    {file = "immutables-0.21-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:338bede057250b33716a3e4892e15df0bf5a5ddbf1d67ead996b3e680b49ef9e"},
-    {file = "immutables-0.21-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:8781c89583b68f604cf30f0978b722165824c3075888639fde771bf1a3e12dc0"},
-    {file = "immutables-0.21-cp313-cp313-win32.whl", hash = "sha256:e97ea83befad873712f283c0cccd630f70cba753e207b4868af28d5b85e9dc54"},
-    {file = "immutables-0.21-cp313-cp313-win_amd64.whl", hash = "sha256:cfcb23bd898f5a4ef88692b42c51f52ca7373a35ba4dcc215060a668639eb5da"},
-    {file = "immutables-0.21-cp38-cp38-macosx_10_9_x86_64.whl", hash = "sha256:07a37d8699255402a10784d4d45f2bcc00ca7dba8da763207a834b15767e6c62"},
-    {file = "immutables-0.21-cp38-cp38-macosx_11_0_arm64.whl", hash = "sha256:9139fd80bb05501216f49c4306bb80d0c1a08c3f0f621ed2939bf52d7f762661"},
-    {file = "immutables-0.21-cp38-cp38-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:fc6fc7e917e281361ad243be1a3cb56a7633de88ee67c94cdf5651958ead30d9"},
-    {file = "immutables-0.21-cp38-cp38-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:f6a577f55eaaf763b685eef9710edbeb7ee95e2e5f54e7e5e0fd0f60ae2eb648"},
-    {file = "immutables-0.21-cp38-cp38-musllinux_1_2_aarch64.whl", hash = "sha256:ca912c1bb35615ccbe361a6bb76e6fd43827394102467967d5599d78b50dd0f4"},
-    {file = "immutables-0.21-cp38-cp38-musllinux_1_2_x86_64.whl", hash = "sha256:586e88ca7ed44b7bb2cd7b212abd2637b51bd95bdb4856ab111b44715a62071c"},
-    {file = "immutables-0.21-cp38-cp38-win32.whl", hash = "sha256:21adc6b478a58692c79c5bf316b39d3fd0552441d2b38eef1782a7555deee484"},
-    {file = "immutables-0.21-cp38-cp38-win_amd64.whl", hash = "sha256:ecff5274357dc18aae053e5e10b8eee5e9b4d6cc774d34148c992cb2eb787ec3"},
-    {file = "immutables-0.21-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:e2aadf3bdd90daa0e8cb9c3cde4070e1021036e3b57f571a007ce24f323e47a9"},
-    {file = "immutables-0.21-cp39-cp39-macosx_11_0_arm64.whl", hash = "sha256:5f8f507731d4d15e0c579aa77d8482471f988dc0f451e4bf3853ec36ccd42627"},
-    {file = "immutables-0.21-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:cb9a378a4480381d7d3d63b0d201cf610eae0bf70e26a9306e3e631c9bd64010"},
-    {file = "immutables-0.21-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4a7b5920bbfcaf038894c8ce4ed2eff0b31c3559810a61806db751be8ab4d703"},
-    {file = "immutables-0.21-cp39-cp39-musllinux_1_2_aarch64.whl", hash = "sha256:8b90702d1fe313e8273ae7abb46fc0f0a87b47c1c9a83aed9a161301146e655c"},
-    {file = "immutables-0.21-cp39-cp39-musllinux_1_2_x86_64.whl", hash = "sha256:71cbbc6fbe7e7321648047ff9273f4605f8bd5ce456841a65ef151080e9d3481"},
-    {file = "immutables-0.21-cp39-cp39-win32.whl", hash = "sha256:c44f286c47dc0d4d7b5bf19fbe975e6d57c56d2878cea413e1ec7a4bfffb2727"},
-    {file = "immutables-0.21-cp39-cp39-win_amd64.whl", hash = "sha256:cf15314c39484b8947a4e20c3526021272510592fb2807b5136a2fcd6ab0151b"},
-    {file = "immutables-0.21.tar.gz", hash = "sha256:b55ffaf0449790242feb4c56ab799ea7af92801a0a43f9e2f4f8af2ab24dfc4a"},
-]
-
-[package.extras]
-test = ["flake8 (>=5.0,<6.0)", "mypy (>=1.4,<2.0)", "pycodestyle (>=2.9,<3.0)", "pytest (>=7.4,<8.0)"]
-
-[[package]]
 name = "incremental"
 version = "24.11.0"
 description = "A CalVer version manager that supports the future."
@@ -1477,7 +1373,6 @@ files = [
 
 [package.dependencies]
 packaging = ">=17.0"
-tomli = {version = "*", markers = "python_version < \"3.11\""}
 
 [[package]]
 name = "jax"
@@ -1486,7 +1381,7 @@ description = "Differentiate, compile, and transform Numpy code."
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "jax-0.4.30-py3-none-any.whl", hash = "sha256:289b30ae03b52f7f4baf6ef082a9f4e3e29c1080e22d13512c5ecf02d5f1a55b"},
     {file = "jax-0.4.30.tar.gz", hash = "sha256:94d74b5b2db0d80672b61d83f1f63ebf99d2ab7398ec12b2ca0c9d1e97afe577"},
@@ -1495,10 +1390,7 @@ files = [
 [package.dependencies]
 jaxlib = ">=0.4.27,<=0.4.30"
 ml-dtypes = ">=0.2.0"
-numpy = [
-    {version = ">=1.22"},
-    {version = ">=1.23.2", markers = "python_version >= \"3.11\""},
-]
+numpy = {version = ">=1.23.2", markers = "python_version >= \"3.11\""}
 opt-einsum = "*"
 scipy = ">=1.9"
 
@@ -1518,7 +1410,7 @@ description = "XLA library for JAX"
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "jaxlib-0.4.30-cp310-cp310-macosx_10_14_x86_64.whl", hash = "sha256:c40856e28f300938c6824ab1a615166193d6997dec946578823f6d402ad454e5"},
     {file = "jaxlib-0.4.30-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:4bdfda6a3c7a2b0cc0a7131009eb279e98ca4a6f25679fabb5302dd135a5e349"},
@@ -1616,7 +1508,7 @@ description = "Deep learning for humans."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "extra == \"ml\" and python_version < \"3.12\""
+markers = "python_version == \"3.11\" and extra == \"ml\""
 files = [
     {file = "keras-2.12.0-py2.py3-none-any.whl", hash = "sha256:35c39534011e909645fb93515452e98e1a0ce23727b55d4918b9c58b2308c15e"},
 ]
@@ -1643,7 +1535,7 @@ description = "Clang Python Bindings, mirrored from the official LLVM repo: http
 optional = true
 python-versions = "*"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "libclang-18.1.1-1-py2.py3-none-macosx_11_0_arm64.whl", hash = "sha256:0b2e143f0fac830156feb56f9231ff8338c20aecfe72b4ffe96f19e5a1dbb69a"},
     {file = "libclang-18.1.1-py2.py3-none-macosx_10_9_x86_64.whl", hash = "sha256:6f14c3f194704e5d09769108f03185fce7acaf1d1ae4bbb2f30a72c2400cb7c5"},
@@ -1856,7 +1748,7 @@ description = "Python implementation of John Gruber's Markdown."
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "markdown-3.10.2-py3-none-any.whl", hash = "sha256:e91464b71ae3ee7afd3017d9f358ef0baf158fd9a298db92f1d4761133824c36"},
     {file = "markdown-3.10.2.tar.gz", hash = "sha256:994d51325d25ad8aa7ce4ebaec003febcce822c3f8c911e3b17c52f7f589f950"},
@@ -1984,7 +1876,7 @@ description = "ml_dtypes is a stand-alone implementation of several NumPy dtype 
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "ml_dtypes-0.5.4-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:b95e97e470fe60ed493fd9ae3911d8da4ebac16bd21f87ffa2b7c588bf22ea2c"},
     {file = "ml_dtypes-0.5.4-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b4b801ebe0b477be666696bda493a9be8356f1f0057a57f1e35cd26928823e5a"},
@@ -2028,10 +1920,7 @@ files = [
 ]
 
 [package.dependencies]
-numpy = [
-    {version = ">=1.21.2", markers = "python_version >= \"3.10\""},
-    {version = ">=1.23.3", markers = "python_version >= \"3.11\""},
-]
+numpy = {version = ">=1.23.3", markers = "python_version >= \"3.11\""}
 
 [package.extras]
 dev = ["absl-py", "pyink", "pylint (>=2.6.0)", "pytest", "pytest-xdist"]
@@ -2205,9 +2094,6 @@ files = [
     {file = "multidict-6.7.1.tar.gz", hash = "sha256:ec6652a1bee61c53a3e5776b6049172c53b6aaba34f18c9ad04f82712bac623d"},
 ]
 
-[package.dependencies]
-typing-extensions = {version = ">=4.1.0", markers = "python_version < \"3.11\""}
-
 [[package]]
 name = "mypy-extensions"
 version = "1.1.0"
@@ -2254,7 +2140,7 @@ description = "NumPy is the fundamental package for array computing with Python.
 optional = false
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "python_version < \"3.12\""
+markers = "python_version == \"3.11\""
 files = [
     {file = "numpy-1.23.5-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:9c88793f78fca17da0145455f0d7826bcb9f37da4764af27ac945488116efe63"},
     {file = "numpy-1.23.5-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:e9f4c4e51567b616be64e05d517c79a8a22f3606499941d97bb76f2ca59f982d"},
@@ -2376,7 +2262,7 @@ description = "A generic, spec-compliant, thorough implementation of the OAuth r
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "oauthlib-3.3.1-py3-none-any.whl", hash = "sha256:88119c938d2b8fb88561af5f6ee0eec8cc8d552b7bb1f712743136eb7523b7a1"},
     {file = "oauthlib-3.3.1.tar.gz", hash = "sha256:0f0f8aa759826a193cf66c12ea1af1637f87b9b4622d46e866952bb022e538c9"},
@@ -2409,7 +2295,7 @@ description = "Path optimization of einsum functions."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "opt_einsum-3.4.0-py3-none-any.whl", hash = "sha256:69bb92469f86a1565195ece4ac0323943e83477171b91d24c35afe028a90d7cd"},
     {file = "opt_einsum-3.4.0.tar.gz", hash = "sha256:96ca72f1b886d148241348783498194c577fa30a8faac108586b14f1ba4473ac"},
@@ -2611,7 +2497,7 @@ description = ""
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "protobuf-4.25.9-cp310-abi3-win32.whl", hash = "sha256:bde396f568b0b46fc8fbfe9f02facf25b6755b2578a3b8ac61e74b9d69499e03"},
     {file = "protobuf-4.25.9-cp310-abi3-win_amd64.whl", hash = "sha256:3683c05154252206f7cb2d371626514b3708199d9bcf683b503dabf3a2e38e06"},
@@ -2660,7 +2546,7 @@ description = "Pure-Python implementation of ASN.1 types and DER/BER/CER codecs 
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "pyasn1-0.6.3-py3-none-any.whl", hash = "sha256:a80184d120f0864a52a073acc6fc642847d0be408e7c7252f31390c0f4eadcde"},
     {file = "pyasn1-0.6.3.tar.gz", hash = "sha256:697a8ecd6d98891189184ca1fa05d1bb00e2f84b5977c481452050549c8a72cf"},
@@ -2673,7 +2559,7 @@ description = "A collection of ASN.1-based protocols modules"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "pyasn1_modules-0.4.2-py3-none-any.whl", hash = "sha256:29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a"},
     {file = "pyasn1_modules-0.4.2.tar.gz", hash = "sha256:677091de870a80aae844b1ca6134f54652fa2c8c5a52aa396440ac3106e941e6"},
@@ -2701,7 +2587,7 @@ description = "C parser in Python"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and platform_python_implementation != \"PyPy\" and implementation_name != \"PyPy\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "pycparser-3.0-py3-none-any.whl", hash = "sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992"},
     {file = "pycparser-3.0.tar.gz", hash = "sha256:600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29"},
@@ -2896,49 +2782,11 @@ files = [
 
 [[package]]
 name = "pygridgain"
-version = "1.6.0"
-description = "GridGain binary client Python API"
-optional = false
-python-versions = ">=3.7"
-groups = ["main"]
-markers = "python_version == \"3.10\""
-files = [
-    {file = "pygridgain-1.6.0-cp310-cp310-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:c72b5314600f9577e792172c9a362cb7cf338bbf1e64081bf52bddedde2eae3f"},
-    {file = "pygridgain-1.6.0-cp310-cp310-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:0a7d73a7910c5fa16d11a1ee4f9cd702fa0bccdc2b95c3b6528584afdc02145e"},
-    {file = "pygridgain-1.6.0-cp310-cp310-win32.whl", hash = "sha256:130b68944760d33aaacd8cc091497b058726326e0bbe6944785d260d04c4ff5c"},
-    {file = "pygridgain-1.6.0-cp310-cp310-win_amd64.whl", hash = "sha256:059b2a9ed1405fe4ca1514980931fd08bed621bcc5b0ae86fc3d44b96cdf695d"},
-    {file = "pygridgain-1.6.0-cp311-cp311-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:a4fd3563842a1587f69adff0666bb3426a7792be00369ac1d4e57543f5befa4a"},
-    {file = "pygridgain-1.6.0-cp311-cp311-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:fb49cf7023e3609abce4441ef328d25ee5ee0c38528cc55bc833c9c8a2f79327"},
-    {file = "pygridgain-1.6.0-cp311-cp311-win32.whl", hash = "sha256:08efad30ffb450749aef2dc243ef840100f24453d5f56f7a14a3d7d183ae6408"},
-    {file = "pygridgain-1.6.0-cp311-cp311-win_amd64.whl", hash = "sha256:e2b0744b34efa928af9fba7bd9354d7af13d90b40b9309a3f99915b099b58c0a"},
-    {file = "pygridgain-1.6.0-cp312-cp312-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:fc853ca939ae6f79cc00e116d8bcb4cebd9aaafc1aa8ae842579854654b3dcc5"},
-    {file = "pygridgain-1.6.0-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:0754cf7bbb1c30d606451de1e30dbf4bd7a1fcf93111a6e676c023d377aa2e61"},
-    {file = "pygridgain-1.6.0-cp312-cp312-win32.whl", hash = "sha256:ed3015de3672a7336b83503806a3a1f8c2173da07884909fba686e99ca761f70"},
-    {file = "pygridgain-1.6.0-cp312-cp312-win_amd64.whl", hash = "sha256:0e6b986dd6eb5b975558236c863b532892ff69c66b46a7228d50b1632764512d"},
-    {file = "pygridgain-1.6.0-cp313-cp313-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:9616884d63ac394d7b2083e4450da13a153d93766dca43d96b443524d4c00d80"},
-    {file = "pygridgain-1.6.0-cp313-cp313-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:af4c65ecf3dc91779eb8ccb4b0edbc2407a8f2aeaf03e1106b2de98926847aa0"},
-    {file = "pygridgain-1.6.0-cp313-cp313-win32.whl", hash = "sha256:b5036817fff20f3279159f573d9f22f045cabae3025d4f352aa859805918bd49"},
-    {file = "pygridgain-1.6.0-cp313-cp313-win_amd64.whl", hash = "sha256:b4c0580e7ebfb62a79206910fb798c67b3277d0de4a68ddd74086ae8e8830f40"},
-    {file = "pygridgain-1.6.0-cp39-cp39-manylinux_2_5_i686.manylinux1_i686.manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:8049473ef5e1faac4dc9e117ea885d8945ec539ac66e1044111d32f2c7e3462d"},
-    {file = "pygridgain-1.6.0-cp39-cp39-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7639084ac8731640d1635ac0b7f7a8c48b77f3d5b8fa09ec69de157ee8aad015"},
-    {file = "pygridgain-1.6.0-cp39-cp39-win32.whl", hash = "sha256:a93c0a45388955d1cec729ef3135be6ea3befdc78468019298168b0374432d3e"},
-    {file = "pygridgain-1.6.0-cp39-cp39-win_amd64.whl", hash = "sha256:c4ead170649fd56032f9ea414a5bcc3c671ecd43cbf28f5f296b5462572e5d98"},
-    {file = "pygridgain-1.6.0.tar.gz", hash = "sha256:36188bafa39593a92c606dcdb51985a7a3cacbf181db1e1fcd70ad80ebd88ec5"},
-]
-
-[package.dependencies]
-attrs = "23.2.0"
-contextvars = "2.4"
-tzlocal = "4.3.1"
-
-[[package]]
-name = "pygridgain"
 version = "1.7.0"
 description = "GridGain binary client Python API"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
-markers = "python_version >= \"3.11\""
 files = [
     {file = "pygridgain-1.7.0-cp311-cp311-manylinux1_i686.manylinux2014_i686.manylinux_2_17_i686.manylinux_2_5_i686.whl", hash = "sha256:bb2312a71bf5eb69c55ba7485dbd183e09c74229d9e763767a5f760f7d5f12f2"},
     {file = "pygridgain-1.7.0-cp311-cp311-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:35a7d2d46f90ae4811138a34ea3586a1ed4b15f41e3aefcce177dfe30887005d"},
@@ -3092,22 +2940,6 @@ files = [
 
 [package.extras]
 dev = ["black", "build", "mypy", "pytest", "pytest-cov", "setuptools", "tox", "twine", "wheel"]
-
-[[package]]
-name = "pytz-deprecation-shim"
-version = "0.1.0.post0"
-description = "Shims to make deprecation of pytz easier"
-optional = false
-python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,>=2.7"
-groups = ["main"]
-markers = "python_version == \"3.10\""
-files = [
-    {file = "pytz_deprecation_shim-0.1.0.post0-py2.py3-none-any.whl", hash = "sha256:8314c9692a636c8eb3bda879b9f119e350e93223ae83e70e80c31675a0fdc1a6"},
-    {file = "pytz_deprecation_shim-0.1.0.post0.tar.gz", hash = "sha256:af097bae1b616dde5c5744441e2ddc69e74dfdcb0c263129610d85b87445a59d"},
-]
-
-[package.dependencies]
-tzdata = {version = "*", markers = "python_version >= \"3.6\""}
 
 [[package]]
 name = "pyyaml"
@@ -3347,7 +3179,7 @@ description = "OAuthlib authentication support for Requests."
 optional = true
 python-versions = ">=3.4"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "requests-oauthlib-2.0.0.tar.gz", hash = "sha256:b3dffaebd884d8cd778494369603a9e7b58d29111bf6b41bdc2dcd87203af4e9"},
     {file = "requests_oauthlib-2.0.0-py2.py3-none-any.whl", hash = "sha256:7dd8a5c40426b779b0868c404bdef9768deccf22749cde15852df527e6269b36"},
@@ -3389,47 +3221,6 @@ botocore = ">=1.37.4,<2.0a0"
 
 [package.extras]
 crt = ["botocore[crt] (>=1.37.4,<2.0a0)"]
-
-[[package]]
-name = "scikit-learn"
-version = "1.1.2"
-description = "A set of python modules for machine learning and data mining"
-optional = true
-python-versions = ">=3.8"
-groups = ["main"]
-markers = "python_version == \"3.10\" and extra == \"ml\""
-files = [
-    {file = "scikit-learn-1.1.2.tar.gz", hash = "sha256:7c22d1305b16f08d57751a4ea36071e2215efb4c09cb79183faa4e8e82a3dbf8"},
-    {file = "scikit_learn-1.1.2-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:6c840f662b5d3377c4ccb8be1fc21bb52cb5d8b8790f8d6bf021739f84e543cf"},
-    {file = "scikit_learn-1.1.2-cp310-cp310-macosx_12_0_arm64.whl", hash = "sha256:2b8db962360c93554cab7bb3c096c4a24695da394dd4b3c3f13409f409b425bc"},
-    {file = "scikit_learn-1.1.2-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:3e7d1fc817867a350133f937aaebcafbc06192517cbdf0cf7e5774ad4d1adb9f"},
-    {file = "scikit_learn-1.1.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:5ec3ea40d467966821843210c02117d82b097b54276fdcfb50f4dfb5c60dbe39"},
-    {file = "scikit_learn-1.1.2-cp310-cp310-win_amd64.whl", hash = "sha256:bbef6ea1c012ff9f3e6f6e9ca006b8772d8383e177b898091e68fbd9b3f840f9"},
-    {file = "scikit_learn-1.1.2-cp38-cp38-macosx_10_9_x86_64.whl", hash = "sha256:a90ca42fe8242fd6ff56cda2fecc5fca586a88a24ab602d275d2d0dcc0b928fb"},
-    {file = "scikit_learn-1.1.2-cp38-cp38-macosx_12_0_arm64.whl", hash = "sha256:a682ec0f82b6f30fb07486daed1c8001b6683cc66b51877644dfc532bece6a18"},
-    {file = "scikit_learn-1.1.2-cp38-cp38-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:c33e16e9a165af6012f5be530ccfbb672e2bc5f9b840238a05eb7f6694304e3f"},
-    {file = "scikit_learn-1.1.2-cp38-cp38-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:f94c0146bad51daef919c402a3da8c1c6162619653e1c00c92baa168fda292f2"},
-    {file = "scikit_learn-1.1.2-cp38-cp38-win32.whl", hash = "sha256:2f46c6e3ff1054a5ec701646dcfd61d43b8ecac4d416014daed8843cf4c33d4d"},
-    {file = "scikit_learn-1.1.2-cp38-cp38-win_amd64.whl", hash = "sha256:b1e706deca9b2ad87ae27dafd5ac4e8eff01b6db492ed5c12cef4735ec5f21ea"},
-    {file = "scikit_learn-1.1.2-cp39-cp39-macosx_10_9_x86_64.whl", hash = "sha256:567417dbbe6a6278399c3e6daf1654414a5a1a4d818d28f251fa7fc28730a1bf"},
-    {file = "scikit_learn-1.1.2-cp39-cp39-macosx_12_0_arm64.whl", hash = "sha256:d6f232779023c3b060b80b5c82e5823723bc424dcac1d1a148aa2492c54d245d"},
-    {file = "scikit_learn-1.1.2-cp39-cp39-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:589d46f28460469f444b898223b13d99db9463e1038dc581ba698111f612264b"},
-    {file = "scikit_learn-1.1.2-cp39-cp39-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:76800652fb6d6bf527bce36ecc2cc25738b28fe1a17bd294a218fff8e8bd6d50"},
-    {file = "scikit_learn-1.1.2-cp39-cp39-win32.whl", hash = "sha256:1c8fecb7c9984d9ec2ea48898229f98aad681a0873e0935f2b7f724fbce4a047"},
-    {file = "scikit_learn-1.1.2-cp39-cp39-win_amd64.whl", hash = "sha256:407e9a1cb9e6ba458a539986a9bd25546a757088095b3aab91d465b79a760d37"},
-]
-
-[package.dependencies]
-joblib = ">=1.0.0"
-numpy = ">=1.17.3"
-scipy = ">=1.3.2"
-threadpoolctl = ">=2.0.0"
-
-[package.extras]
-benchmark = ["matplotlib (>=3.1.2)", "memory-profiler (>=0.57.0)", "pandas (>=1.0.5)"]
-docs = ["Pillow (>=7.1.2)", "matplotlib (>=3.1.2)", "memory-profiler (>=0.57.0)", "numpydoc (>=1.2.0)", "pandas (>=1.0.5)", "scikit-image (>=0.16.2)", "seaborn (>=0.9.0)", "sphinx (>=4.0.1)", "sphinx-gallery (>=0.7.0)", "sphinx-prompt (>=1.3.0)", "sphinxext-opengraph (>=0.4.2)"]
-examples = ["matplotlib (>=3.1.2)", "pandas (>=1.0.5)", "scikit-image (>=0.16.2)", "seaborn (>=0.9.0)"]
-tests = ["black (>=22.3.0)", "flake8 (>=3.8.2)", "matplotlib (>=3.1.2)", "mypy (>=0.961)", "numpydoc (>=1.2.0)", "pandas (>=1.0.5)", "pyamg (>=4.0.0)", "pytest (>=5.0.1)", "pytest-cov (>=2.9.0)", "scikit-image (>=0.16.2)"]
 
 [[package]]
 name = "scikit-learn"
@@ -3482,7 +3273,7 @@ description = "Fundamental algorithms for scientific computing in Python"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "extra == \"ml\" and python_version < \"3.12\""
+markers = "python_version == \"3.11\" and extra == \"ml\""
 files = [
     {file = "scipy-1.15.3-cp310-cp310-macosx_10_13_x86_64.whl", hash = "sha256:a345928c86d535060c9c2b25e71e87c39ab2f22fc96e9636bd74d1dbf9de448c"},
     {file = "scipy-1.15.3-cp310-cp310-macosx_12_0_arm64.whl", hash = "sha256:ad3432cb0f9ed87477a8d97f03b763fd1d57709f1bbde3c9369b1dff5503b253"},
@@ -3628,7 +3419,7 @@ description = "TensorBoard lets you watch Tensors Flow"
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "tensorboard-2.12.3-py3-none-any.whl", hash = "sha256:b4a69366784bc347e02fbe7d847e01896a649ca52f8948a11005e205dcf724fb"},
 ]
@@ -3654,7 +3445,7 @@ description = "Fast data loading for TensorBoard"
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "tensorboard_data_server-0.7.2-py3-none-any.whl", hash = "sha256:7e0610d205889588983836ec05dc098e80f97b7e7bbff7e994ebb78f578d0ddb"},
     {file = "tensorboard_data_server-0.7.2-py3-none-macosx_10_9_x86_64.whl", hash = "sha256:9fe5d24221b29625dbc7328b0436ca7fc1c23de4acf4d272f1180856e32f9f60"},
@@ -3668,7 +3459,7 @@ description = "TensorFlow is an open source machine learning framework for every
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and platform_machine == \"x86_64\" and extra == \"ml\" and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and platform_machine == \"x86_64\" and extra == \"ml\" and python_version == \"3.11\""
 files = [
     {file = "tensorflow-2.12.0-cp310-cp310-macosx_10_15_x86_64.whl", hash = "sha256:be4ac0dfcc7a16f6df2bc19bd322e312235ab3f7b0c7297f96c92c44bb14d2a1"},
     {file = "tensorflow-2.12.0-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:c5193ddb3bb5120cb445279beb08ed9e74a85a4eeb2485550d6fb707a89d9a88"},
@@ -3719,7 +3510,7 @@ description = "TensorFlow is an open source machine learning framework for every
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "sys_platform == \"linux\" and platform_machine == \"aarch64\" and extra == \"ml\" and python_version < \"3.12\""
+markers = "sys_platform == \"linux\" and platform_machine == \"aarch64\" and extra == \"ml\" and python_version == \"3.11\""
 files = [
     {file = "tensorflow_aarch64-2.12.0-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:31130cd312750ba5375f0b6ff1fac7e27dcca8587eec3b47417ecbfcc34055e7"},
     {file = "tensorflow_aarch64-2.12.0-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:9035519b40d0d3ba4ff45f9beedef62007e4e2a2d3675eb18200f634c26dafe7"},
@@ -3758,7 +3549,7 @@ description = "TensorFlow Estimator."
 optional = true
 python-versions = ">=3.7"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "tensorflow_estimator-2.12.0-py2.py3-none-any.whl", hash = "sha256:59b191bead4883822de3d63ac02ace11a83bfe6c10d64d0c4dfde75a50e60ca1"},
 ]
@@ -3770,7 +3561,7 @@ description = "TensorFlow IO"
 optional = true
 python-versions = "<3.13,>=3.7"
 groups = ["main"]
-markers = "python_version < \"3.12\" and (sys_platform == \"linux\" or sys_platform == \"darwin\") and extra == \"ml\" and (sys_platform == \"linux\" or platform_machine == \"x86_64\" or platform_system != \"Darwin\") and (sys_platform == \"linux\" or platform_machine == \"x86_64\" or platform_machine == \"arm64\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or platform_system != \"Darwin\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or platform_machine == \"arm64\")"
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and platform_machine == \"x86_64\" and python_version == \"3.11\" and extra == \"ml\" or sys_platform == \"darwin\" and python_version == \"3.11\" and extra == \"ml\" and platform_machine == \"arm64\" and platform_system != \"Darwin\" or sys_platform == \"linux\" and platform_machine == \"aarch64\" and python_version == \"3.11\" and extra == \"ml\""
 files = [
     {file = "tensorflow_io_gcs_filesystem-0.37.1-cp310-cp310-macosx_10_14_x86_64.whl", hash = "sha256:249c12b830165841411ba71e08215d0e94277a49c551e6dd5d72aab54fe5491b"},
     {file = "tensorflow_io_gcs_filesystem-0.37.1-cp310-cp310-macosx_12_0_arm64.whl", hash = "sha256:257aab23470a0796978efc9c2bcf8b0bc80f22e6298612a4c0a50d3f4e88060c"},
@@ -3804,7 +3595,7 @@ description = "TensorFlow is an open source machine learning framework for every
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "sys_platform == \"darwin\" and platform_machine == \"arm64\" and extra == \"ml\" and python_version < \"3.12\""
+markers = "sys_platform == \"darwin\" and platform_machine == \"arm64\" and extra == \"ml\" and python_version == \"3.11\""
 files = [
     {file = "tensorflow_macos-2.12.0-cp310-cp310-macosx_12_0_arm64.whl", hash = "sha256:db464c88e10e927725997f9b872a21c9d057789d3b7e9a26e4ef1af41d0bcc8c"},
     {file = "tensorflow_macos-2.12.0-cp310-cp310-macosx_12_0_x86_64.whl", hash = "sha256:172277c33cb1ae0da19f98c5bcd4946149cfa73c8ea05c6ba18365d58dd3c6f2"},
@@ -3847,7 +3638,7 @@ description = "ANSI color formatting for output in terminal"
 optional = true
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "termcolor-3.3.0-py3-none-any.whl", hash = "sha256:cf642efadaf0a8ebbbf4bc7a31cec2f9b5f21a9f726f4ccbb08192c9c26f43a5"},
     {file = "termcolor-3.3.0.tar.gz", hash = "sha256:348871ca648ec6a9a983a13ab626c0acce02f515b9e1983332b17af7979521c5"},
@@ -3863,7 +3654,7 @@ description = "threadpoolctl"
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "extra == \"ml\" and python_version < \"3.12\""
+markers = "python_version == \"3.11\" and extra == \"ml\""
 files = [
     {file = "threadpoolctl-3.6.0-py3-none-any.whl", hash = "sha256:43a0b8fd5a2928500110039e43a5eed8480b918967083ea48dc3ab9f13c4a7fb"},
     {file = "threadpoolctl-3.6.0.tar.gz", hash = "sha256:8ab8b4aa3491d812b623328249fab5302a68d2d71745c8a4c719a2fcaba9f44e"},
@@ -3886,7 +3677,7 @@ version = "2.4.1"
 description = "A lil' TOML parser"
 optional = false
 python-versions = ">=3.8"
-groups = ["main", "dev"]
+groups = ["dev"]
 files = [
     {file = "tomli-2.4.1-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:f8f0fc26ec2cc2b965b7a3b87cd19c5c6b8c5e5f436b984e85f486d652285c30"},
     {file = "tomli-2.4.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:4ab97e64ccda8756376892c53a72bd1f964e519c77236368527f758fbc36a53a"},
@@ -3936,7 +3727,6 @@ files = [
     {file = "tomli-2.4.1-py3-none-any.whl", hash = "sha256:0d85819802132122da43cb86656f8d1f8c6587d54ae7dcaf30e90533028b49fe"},
     {file = "tomli-2.4.1.tar.gz", hash = "sha256:7c7e1a961a0b2f2472c1ac5b69affa0ae1132c39adcb67aba98568702b9cc23f"},
 ]
-markers = {main = "python_version == \"3.10\""}
 
 [[package]]
 name = "tqdm"
@@ -4031,31 +3821,11 @@ description = "Provider of IANA time zone data"
 optional = false
 python-versions = ">=2"
 groups = ["main"]
-markers = "platform_system == \"Windows\" or python_version == \"3.10\""
+markers = "platform_system == \"Windows\""
 files = [
     {file = "tzdata-2026.6-py2.py3-none-any.whl", hash = "sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"},
     {file = "tzdata-2026.6.tar.gz", hash = "sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d"},
 ]
-
-[[package]]
-name = "tzlocal"
-version = "4.3.1"
-description = "tzinfo object for the local timezone"
-optional = false
-python-versions = ">=3.7"
-groups = ["main"]
-markers = "python_version == \"3.10\""
-files = [
-    {file = "tzlocal-4.3.1-py3-none-any.whl", hash = "sha256:67d7e7f4ce0a98e9dfde2e02474c60fe846ed032d78b555c554c2e9cba472d84"},
-    {file = "tzlocal-4.3.1.tar.gz", hash = "sha256:ee32ef8c20803c19a96ed366addd3d4a729ef6309cb5c7359a0cc2eeeb7fa46a"},
-]
-
-[package.dependencies]
-pytz-deprecation-shim = "*"
-tzdata = {version = "*", markers = "platform_system == \"Windows\""}
-
-[package.extras]
-devenv = ["black", "check-manifest", "flake8", "pyroma", "pytest (>=4.3)", "pytest-cov", "pytest-mock (>=3.3)", "zest.releaser"]
 
 [[package]]
 name = "tzlocal"
@@ -4064,7 +3834,6 @@ description = "tzinfo object for the local timezone"
 optional = false
 python-versions = ">=3.10"
 groups = ["main"]
-markers = "python_version >= \"3.11\""
 files = [
     {file = "tzlocal-5.4.5-py3-none-any.whl", hash = "sha256:ecab534f6d65d9deb4c4ea52c121ab6dd5958e9b878e71dcb102578269752454"},
     {file = "tzlocal-5.4.5.tar.gz", hash = "sha256:ba976898bad27945178c9ca25c222c19e322b30c10342b9f40b46714f70d2d5f"},
@@ -4102,7 +3871,7 @@ description = "The comprehensive WSGI web application library."
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "werkzeug-3.1.7-py3-none-any.whl", hash = "sha256:4b314d81163a3e1a169b6a0be2a000a0e204e8873c5de6586f453c55688d422f"},
     {file = "werkzeug-3.1.7.tar.gz", hash = "sha256:fb8c01fe6ab13b9b7cdb46892b99b1d66754e1d7ab8e542e865ec13f526b5351"},
@@ -4121,7 +3890,7 @@ description = "Command line tool for manipulating wheel files"
 optional = true
 python-versions = ">=3.9"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "wheel-0.46.3-py3-none-any.whl", hash = "sha256:4b399d56c9d9338230118d705d9737a2a468ccca63d5e813e2a4fc7815d8bc4d"},
     {file = "wheel-0.46.3.tar.gz", hash = "sha256:e3e79874b07d776c40bd6033f8ddf76a7dad46a7b8aa1b2787a83083519a1803"},
@@ -4140,7 +3909,7 @@ description = "Module for decorators, wrappers and monkey patching."
 optional = true
 python-versions = ">=3.8"
 groups = ["main"]
-markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version < \"3.12\""
+markers = "(sys_platform == \"darwin\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"aarch64\" or sys_platform == \"darwin\") and extra == \"ml\" and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or sys_platform == \"linux\") and (platform_machine == \"x86_64\" or platform_machine == \"arm64\" or platform_machine == \"aarch64\") and python_version == \"3.11\""
 files = [
     {file = "wrapt-1.14.2-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:734de7e0182d15f03eb4f4fce0ff7f07a072119a19cdcc97c40aee96d10fe851"},
     {file = "wrapt-1.14.2-cp310-cp310-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:851ded3662733bab093297a0adb844c71e7754b8c144f76bb569ac6544a7c27a"},
@@ -4374,9 +4143,9 @@ test = ["coverage[toml]", "zope.event", "zope.testing"]
 testing = ["coverage[toml]", "zope.event", "zope.testing"]
 
 [extras]
-ml = ["keras", "scikit-learn", "scikit-learn", "tensorflow", "tensorflow", "tensorflow-aarch64", "tensorflow-macos"]
+ml = ["keras", "scikit-learn", "tensorflow", "tensorflow", "tensorflow-aarch64", "tensorflow-macos"]
 
 [metadata]
 lock-version = "2.1"
-python-versions = ">=3.10,<3.15"
-content-hash = "178fc3e1fdb34d9accffb58da8d5f14bba3d8c4c59e4ac51e9cfba3335ac4d59"
+python-versions = ">=3.11,<3.15"
+content-hash = "26eb555a2f810a9567f9d0e5fc002adb7d760f5f965269c0e42ea0571d951b0a"
