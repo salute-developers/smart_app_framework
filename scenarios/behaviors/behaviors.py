@@ -78,7 +78,8 @@ class Behaviors:
         self._callbacks[callback_id] = callback
         # При new_logs_enabled этот лог объединён с логом локального таймаута в KafkaMainLoop.save_behavior_timeouts
         if not is_new_logs_enabled(self._user):
-            log(f"behavior.add: adding behavior %({log_const.BEHAVIOR_ID_VALUE})s with scenario_id"
+            log(
+                f"behavior.add: adding behavior %({log_const.BEHAVIOR_ID_VALUE})s with scenario_id"
                 f" %({log_const.CHOSEN_SCENARIO_VALUE})s for callback %({log_const.BEHAVIOR_CALLBACK_ID_VALUE})s"
                 f" expiration_time: %(expiration_time)s.",
                 user=self._user,
@@ -89,7 +90,7 @@ class Behaviors:
                     log_const.CHOSEN_SCENARIO_VALUE: scenario_id,
                     "expiration_time": int(expiration_time),
                 },
-                )
+            )
 
         behavior_description = self.descriptions[behavior_id]
         # add timer with now + behavior.timeout eval time

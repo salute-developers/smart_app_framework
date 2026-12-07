@@ -495,7 +495,8 @@ class MainLoop(BaseMainLoop):
                                                         uid=message.uid, user=user)
                 valid_key = self._get_valid_message_key(message)
                 if message_key != valid_key:
-                    log(f"Failed to check Kafka message %(message_name)s key {message_key} != {valid_key}",
+                    log(
+                        f"Failed to check Kafka message %(message_name)s key {message_key} != {valid_key}",
                         params={
                             log_const.KEY_NAME: "check_kafka_key_validation",
                             MESSAGE_ID_STR: message.incremental_id,
@@ -503,8 +504,10 @@ class MainLoop(BaseMainLoop):
                             "kafka_key": kafka_key,
                             "message_key": message_key,
                             "message_name": message.type,
-                        }, user=user,
-                        level="WARNING")
+                        },
+                        user=user,
+                        level="WARNING",
+                    )
                     if self.settings["template_settings"].get("wrong_key_resend", True):
                         dest_topic = mq_message.topic
                         await self.publishers[kafka_key].send_to_topic(mq_message.value, valid_key, dest_topic,

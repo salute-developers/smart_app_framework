@@ -1,5 +1,4 @@
 from __future__ import annotations
-import asyncio
 import json
 import os
 from csv import DictWriter, QUOTE_MINIMAL
@@ -49,7 +48,7 @@ def run_testfile(
             csv_case_callback = csv_file_callback(test_case)
         else:
             csv_case_callback = None
-        if asyncio.get_event_loop().run_until_complete(test_case_cls(
+        if settings.loop.run_until_complete(test_case_cls(
             app_model,
             settings,
             user_cls,
