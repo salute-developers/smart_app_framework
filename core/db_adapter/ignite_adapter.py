@@ -3,10 +3,9 @@ from __future__ import annotations
 import random
 from concurrent.futures._base import CancelledError
 
-import pyignite
-from pyignite import AioClient
-from pyignite.aio_cache import AioCache
-from pyignite.exceptions import ReconnectError, SocketError, CacheError
+from pygridgain import AioClient
+from pygridgain.aio_cache import AioCache
+from pygridgain.exceptions import ReconnectError, SocketError, CacheError
 
 import core.logging.logger_constants as log_const
 from core.db_adapter import error
@@ -42,7 +41,7 @@ class IgniteAdapter(AsyncDBAdapter):
 
     async def connect(self):
         try:
-            self._client = pyignite.aio_client.AioClient(**self._init_params)
+            self._client = AioClient(**self._init_params)
             await self._client.connect(self._url)
             self._cache = await self._client.get_or_create_cache(self._cache_name)
             logger_args = {

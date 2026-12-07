@@ -1,8 +1,8 @@
 import random
 import threading
 
-import pyignite
-from pyignite.exceptions import ReconnectError, SocketError
+from pygridgain import Client
+from pygridgain.exceptions import ReconnectError, SocketError
 
 import core.logging.logger_constants as log_const
 from core.db_adapter import error
@@ -40,7 +40,7 @@ class IgniteThreadAdapter(DBAdapter):
 
     def _connect_thread(self, thread_id):
         try:
-            client = pyignite.Client(**self._init_params)
+            client = Client(**self._init_params)
             client.connect(self._url)
             cache = client.get_or_create_cache(self._cache_name)
             self._clients[thread_id] = client
