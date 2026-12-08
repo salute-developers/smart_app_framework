@@ -8,19 +8,21 @@ import time
 from functools import cached_property
 from typing import Any, Dict, Optional, Sequence, Tuple
 
+from core.basic_models.actions.basic_actions import actions
 from core.configs.global_constants import LINK_BEHAVIOR_FLAG
 from core.message.from_message import SmartAppFromMessage
 from core.text_preprocessing.preprocessing_result import TextPreprocessingResult
 from smart_kit.compatibility.commands import combine_commands
 from smart_kit.configs import get_app_config
+from smart_kit.handlers.handle_respond import HandlerRespond
 from smart_kit.message.smartapp_to_message import SmartAppToMessage
+from smart_kit.names.message_names import SERVER_ACTION
 from smart_kit.request.kafka_request import SmartKitKafkaRequest
 from smart_kit.testing.local import BaseCLInterface
 from smart_kit.testing.smartapp_model import FallbackHandlerRespond, \
     SmartAppModel
 from smart_kit.testing.utils import Settings, BaseEnvironment
 from smart_kit.utils.diff import Diff
-
 
 
 pytest_plugins = ('pytest_asyncio',)
@@ -213,9 +215,6 @@ def get_app_model():  # нужно для ускорения каждого те
     )
 
     # Patch handlers to use FallbackHandlerRespond for actions in registry
-    from core.basic_models.actions.basic_actions import actions
-    from smart_kit.handlers.handle_respond import HandlerRespond
-    from smart_kit.names.message_names import SERVER_ACTION
     for message_name, handler in list(smart_app_model._handlers.items()):
         if message_name != SERVER_ACTION and isinstance(handler,
                                                         HandlerRespond):

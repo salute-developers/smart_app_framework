@@ -10,6 +10,7 @@ from functools import cached_property
 
 from core.descriptions.descriptions import Descriptions
 from core.message.from_message import SmartAppFromMessage
+from smart_kit.configs import get_app_config
 from smart_kit.compatibility.commands import combine_commands
 from smart_kit.testing import suite
 from smart_kit.testing import utils
@@ -143,7 +144,6 @@ class CLInterface(cmd.Cmd):
         print("Текущий сценарий: ", self.environment.intent)
 
     def process_message(self, raw_message: dict, headers: tuple = ()) -> tuple[Any, list]:
-        from smart_kit.configs import get_app_config
         masking_fields = self.settings["template_settings"].get("masking_fields")
         message = SmartAppFromMessage(raw_message, headers=headers, masking_fields=masking_fields,
                                       validators=get_app_config().FROM_MSG_VALIDATORS)

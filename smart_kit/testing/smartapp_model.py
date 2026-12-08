@@ -3,6 +3,8 @@
 from core.basic_models.actions.basic_actions import actions
 from core.basic_models.actions.string_actions import ANSWER_TO_USER
 from core.logging.logger_utils import log
+from core.text_preprocessing.preprocessing_result import \
+    TextPreprocessingResult
 from nlpf_statemachine.models import PronounceTextType
 from scenarios.logging import logger_constants as log_const
 from smart_kit.handlers.handle_respond import HandlerRespond
@@ -25,11 +27,9 @@ def ensure_speak_payload(payload: dict) -> None:
     if not payload:
         return
     pronounce_text = payload.get("pronounceText")
-    if (
-            payload.get("pronounceTextType") == PronounceTextType.SSML
+    if (payload.get("pronounceTextType") == PronounceTextType.SSML
             and isinstance(pronounce_text, str)
-            and pronounce_text
-    ):
+            and pronounce_text):
         payload["pronounceText"] = ensure_speak(pronounce_text)
 
 
@@ -64,13 +64,10 @@ class FallbackHandlerRespond(HandlerRespond):
     """HandlerRespond с fallback к actions registry."""
 
     async def run(self, payload, user):
-        from core.text_preprocessing.preprocessing_result import \
-            TextPreprocessingResult
-
         # Сначала пытаемся запустить как обычно
         try:
             return await super().run(payload, user)
-        except KeyError as e:
+        except KeyError:
             action_name = self.get_action_name(payload, user)
             # Fallback: ищем в actions registry и запускаем напрямую
             action_cls = actions.get(action_name)
