@@ -1,8 +1,9 @@
 import random
-from typing import Any
+from typing import Any, List, Union, Dict, Tuple
 
 from core.model.base_user import BaseUser as User
 from core.unified_template.unified_template import UnifiedTemplate
+from smart_kit.names.static_variables import ASSISTANT_SETTINGS, CHARACTER
 
 
 class ReplySelector:
