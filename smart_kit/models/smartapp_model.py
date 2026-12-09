@@ -8,13 +8,15 @@ from core.message.from_message import SmartAppFromMessage
 from core.utils.exception_handlers import exc_handler
 
 import scenarios.logging.logger_constants as log_const
+from nlpf_statemachine.models import PronounceTextType
 from scenarios.user.user_model import User
 from smart_kit.handlers.handle_close_app import HandlerCloseApp
+from smart_kit.handlers.handle_fallback_respond import FallbackHandlerRespond
 from smart_kit.handlers.handle_take_runtime_permissions import HandlerTakeRuntimePermissions
 from smart_kit.handlers.handler_base import HandlerBase
 from smart_kit.handlers.handler_take_profile_data import HandlerTakeProfileData
 from smart_kit.names.message_names import MESSAGE_TO_SKILL, LOCAL_TIMEOUT, RUN_APP, SERVER_ACTION, CLOSE_APP, \
-    TAKE_PROFILE_DATA, TAKE_RUNTIME_PERMISSIONS
+    TAKE_PROFILE_DATA, TAKE_RUNTIME_PERMISSIONS, ANSWER_TO_USER
 from smart_kit.handlers.handler_run_app import HandlerRunApp
 from smart_kit.handlers.handle_respond import HandlerRespond
 from smart_kit.handlers.handler_text import HandlerText
@@ -56,6 +58,12 @@ class SmartAppModel:
             for message_name, action_name in self.resources.get("responses", {}).items()
         })
         self.init_additional_handlers()
+        for message_name, handler in list(self._handlers.items()):
+            if message_name != SERVER_ACTION and isinstance(handler,
+                                                            HandlerRespond):
+                self._handlers[message_name] = FallbackHandlerRespond(
+                    self.app_name, action_name=handler._action_name
+                )
 
         log(
             f"{self.__class__.__name__}.__init__ finished.", params={log_const.KEY_NAME: log_const.STARTUP_VALUE}
@@ -82,7 +90,7 @@ class SmartAppModel:
         else:
             log("Error in loading user data", user, level="ERROR", exc_info=True)
             raise Exception("Error in loading user data")
-
+        self._ensure_ssml_pronounce(commands)
         return commands
 
     async def on_answer_error(self, message, user):
@@ -109,3 +117,32 @@ class SmartAppModel:
         commands = await exception_action.run(user=user, text_preprocessing_result=None,
                                               params=callback_action_params)
         return commands
+
+    def _ensure_ssml_pronounce(self, commands):
+        """Единая точка: любой ANSWER_TO_USER с pronounceTextType=application/ssml
+        обязан иметь корневой тег <speak>, иначе SmartSpeech не сможет синтезировать речь."""
+        for command in commands or []:
+            if command.name == ANSWER_TO_USER:
+                self.ensure_speak_payload(command.payload)
+
+    @staticmethod
+    def ensure_speak(text: str) -> str:
+        """Гарантирует наличие корневого тега <speak> у SSML-текста (идемпотентно)."""
+        if text and not text.lstrip().startswith("<speak>"):
+            return f"<speak>{text}</speak>"
+        return text
+
+    def ensure_speak_payload(self, payload: dict) -> None:
+        """Оборачивает pronounceText в <speak>, если ответ помечен как SSML, но тегов нет.
+
+        Без корневого тега SmartSpeech падает с "XML parse error: Start tag expected".
+        """
+        if not payload:
+            return
+        pronounce_text = payload.get("pronounceText")
+        if (payload.get("pronounceTextType") == PronounceTextType.SSML and
+                isinstance(pronounce_text, str) and
+                pronounce_text):
+            payload["pronounceText"] = self.ensure_speak(pronounce_text)
+
+
