@@ -7,12 +7,17 @@ from unittest.mock import patch, PropertyMock
 
 from core.model.registered import Registered
 from core.repositories.base_repository import BaseRepository
-from core.repositories.classifier_repository import ClassifierRepository
 from core.repositories.dill_repository import DillRepository
 from core.repositories.folder_repository import FolderRepository
 from core.repositories.shard_repository import ShardRepository
 from core.utils.loader import ordered_json
 from smart_kit.utils.picklable_mock import PicklableMock
+
+
+ML_TESTS_SUPPORTED = sys.version_info[:2] == (3, 11)
+
+if ML_TESTS_SUPPORTED:
+    from core.repositories.classifier_repository import ClassifierRepository
 
 
 class MockDescriptionItem:
@@ -149,6 +154,7 @@ class TestDillRepository(unittest.TestCase):
         self.assertEqual(expected, rep.data)
 
 
+@unittest.skipUnless(ML_TESTS_SUPPORTED, "ML tests require Python 3.11")
 class TestClassifierRepository(unittest.TestCase):
 
     def setUp(self):
