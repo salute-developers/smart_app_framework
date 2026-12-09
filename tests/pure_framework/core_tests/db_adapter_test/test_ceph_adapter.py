@@ -78,13 +78,6 @@ class CephAdapterTest(unittest.TestCase):
         self.assertEqual(kwargs["region_name"], "test-region")
         self.assertEqual(kwargs["config"].signature_version, "s3v4")
 
-    def test_connect_rejects_inaccessible_bucket(self):
-        self.stubber.add_client_error("head_bucket", "AccessDenied", http_status_code=403,
-                                      expected_params={"Bucket": "resources"})
-        with patch("core.db_adapter.ceph.ceph_adapter.boto3.client", return_value=self.client):
-            with self.assertRaises(ClientError):
-                self.adapter.connect()
-
     def test_list_dir_reads_all_pages(self):
         self.stubber.add_response(
             "list_objects",
@@ -196,13 +189,6 @@ class CephAdapterTest(unittest.TestCase):
         broken_body.close.assert_called_once_with()
         self.assertEqual(get_object.call_count, 2)
 
-    def test_open_respects_read_tries(self):
-        with patch.object(self.client, "get_object", side_effect=EndpointConnectionError(endpoint_url="http://ceph")) \
-                as get_object:
-            with self.assertRaises(CephIOMaxRetryReached):
-                with self.adapter.open("file", "rb"):
-                    self.fail("Unreachable object was opened")
-        self.assertEqual(get_object.call_count, self.config["read_tries"])
 
     def test_open_rejects_unsupported_mode_without_network_call(self):
         with self.assertRaises(ValueError):

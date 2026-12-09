@@ -574,8 +574,8 @@ class ActionTest(unittest.IsolatedAsyncioTestCase):
     @staticmethod
     def set_request_mock_attribute(request_mock, return_value=None):
         return_value = return_value or {}
-        request_mock.return_value = AsyncMock(
-            __aenter__=AsyncMock(return_value=AsyncMock(
+        request_mock.return_value = Mock(
+            __aenter__=AsyncMock(return_value=Mock(
                 json=AsyncMock(return_value=return_value),
                 cookies={},
                 headers={},
