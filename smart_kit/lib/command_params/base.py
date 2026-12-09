@@ -2,11 +2,13 @@ import json
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel
 
-from core.names.field import AUTO_LISTENING, FINISHED, INTENT, ITEMS, PRONOUNCE_TEXT, SERVER_ACTION
+from core.names.field import AUTO_LISTENING, FINISHED, INTENT, ITEMS, PRONOUNCE_TEXT, SERVER_ACTION, SYSTEM_NAME, \
+    PROJECT_ID
 from scenarios.user.user_model import User
-from smart_kit.names.field_names import ACTIVATE_APP_INFO, APPLICATION_SSML, CONSUMER, DIRECT_ANSWER_TO_USER, EXPAND_POLICY, \
+from smart_kit.names.field_names import ACTIVATE_APP_INFO, APPLICATION_SSML, CONSUMER, DIRECT_ANSWER_TO_USER, \
+    EXPAND_POLICY, \
     FUNCTION_RESULT, IR_HINTS, LED_DISPLAY, MEMORY, PRONOUNCE_TEXT_TYPE, REACTIVITY_CONTENT, ROOT_NODES, SEQUENCE, \
-    SKILL_REACTIVITY_CONTENT, SUGGESTIONS
+    SKILL_REACTIVITY_CONTENT, SUGGESTIONS, APP_INFO
 from smart_kit.lib.json import bubble_json, server_action_json, smart_app_data_json
 
 
@@ -79,28 +81,58 @@ class CommandParams:
             self,
             user: User,
             bundle_name: str,
-            bundle_key: str,
+            bundle_key: str | list[str],
+            freeze_random: int = 0,
+            reply_params: dict[str, str] | None = None,
             is_ssml: bool = False
     ) -> None:
-        self.add_text_voice(user.gender_selector.get_text_by_key(bundle_name, bundle_key), is_ssml)
+        if isinstance(bundle_key, list):
+            bundle_keys = bundle_key
+        else:
+            bundle_keys = []
+        self.add_text_voice(
+            user.gender_selector.get_text_by_key(
+                bundle_name, bundle_key, bundle_keys, freeze_random, reply_params
+            ), is_ssml
+        )
 
     def add_static_voice(
             self,
             user: User,
             bundle_name: str,
-            bundle_key: str,
+            bundle_key: str | list[str],
+            freeze_random: int = 0,
+            reply_params: dict[str, str] | None = None,
             is_ssml: bool = False
     ) -> None:
-        self.add_voice(user.gender_selector.get_text_by_key(bundle_name, bundle_key), is_ssml)
+        if isinstance(bundle_key, list):
+            bundle_keys = bundle_key
+        else:
+            bundle_keys = []
+        self.add_voice(
+            user.gender_selector.get_text_by_key(
+                bundle_name, bundle_key, bundle_keys, freeze_random, reply_params
+            ), is_ssml
+        )
 
     def add_static_text(
             self,
             user: User,
             bundle_name: str,
-            bundle_key: str,
-            is_ssml: bool = False
-    ):
-        self.add_text(user.gender_selector.get_text_by_key(bundle_name, bundle_key), is_ssml)
+            bundle_key: str | list[str],
+            freeze_random: int = 0,
+            reply_params: dict[str, str] | None = None,
+            is_ssml: bool = False,
+    ) -> None:
+        if isinstance(bundle_key, list):
+            bundle_keys = bundle_key
+        else:
+            bundle_keys = []
+        self.add_text(
+            user.gender_selector.get_text_by_key(
+                bundle_name, bundle_key, bundle_keys, freeze_random, reply_params
+            ), is_ssml
+        )
 
     def add_item(self, item: Dict[str, Any]) -> None:
         self.items.append(item)
@@ -161,6 +193,12 @@ class CommandParams:
             )
         self.server_action = server_action
 
+    def add_smart_app_data_error(self):
+        return self.add_smart_app_data({
+            "command": "ERROR",
+            "error": "internal"
+        })
+
     def send_policy_run_app(self, system_name: str, action_id: str, parameters: dict = None):
         self.add_server_action(system_name, action_id, parameters)
         self.finished = True
@@ -172,6 +210,23 @@ class CommandParams:
             "name": function_name,
             "content": json.dumps(content, ensure_ascii=False)
         }
+
+    def add_policy_app_info(self, system_name: str = None, project_id: str = None) -> None:
+        if not system_name and not project_id:
+            return
+        self.server_action[APP_INFO] = {}
+        if system_name:
+            self.server_action[APP_INFO][SYSTEM_NAME] = system_name
+        if project_id:
+            self.server_action[APP_INFO][PROJECT_ID] = project_id
+
+    def add_policy_run_app_parameters(self, action_id: str = None, parameters: dict = None):
+        if not action_id and not parameters:
+            return
+        if action_id:
+            self.server_action["action_id"] = action_id
+        if parameters:
+            self.server_action["parameters"] = parameters
 
     @property
     def raw(self) -> dict:
