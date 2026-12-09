@@ -189,7 +189,6 @@ class CephAdapterTest(unittest.TestCase):
         broken_body.close.assert_called_once_with()
         self.assertEqual(get_object.call_count, 2)
 
-
     def test_open_rejects_unsupported_mode_without_network_call(self):
         with self.assertRaises(ValueError):
             with self.adapter.open("file", "wb"):
