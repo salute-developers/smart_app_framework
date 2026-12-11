@@ -1,17 +1,16 @@
 import fnmatch
-import ssl
+from datetime import timezone
+from email.utils import format_datetime
 
-import boto
-import boto.s3.connection as s3_connection
-from boto.exception import BotoServerError, BotoClientError
+import boto3
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
 
 import core.logging.logger_constants as log_const
 from core.db_adapter.ceph.ceph_io import CephIO
 from core.db_adapter.db_adapter import DBAdapter
 from core.logging.logger_utils import log
 from core.monitoring.monitoring import monitoring
-
-ssl._create_default_https_context = ssl._create_unverified_context
 
 
 class CephAdapter(DBAdapter):
@@ -21,15 +20,26 @@ class CephAdapter(DBAdapter):
 
     def connect(self):
         try:
-            self._client = boto.connect_s3(
+            scheme = "https" if self.config["is_secure"] else "http"
+            port = self.config["port"]
+            endpoint_url = f'{scheme}://{self.config["host"]}'
+            if port is not None:
+                endpoint_url += f":{port}"
+            self._client = boto3.client(
+                "s3",
                 aws_access_key_id=self.config["access_key"],
                 aws_secret_access_key=self.config["secret_key"],
-                host=self.config["host"],
-                is_secure=self.config["is_secure"],
-                port=self.config["port"],
-                calling_format=s3_connection.OrdinaryCallingFormat(),
+                endpoint_url=endpoint_url,
+                region_name=self.config.get("region_name", "us-east-1"),
+                verify=self.config.get("verify", False),
+                config=Config(
+                    signature_version=self.config.get("signature_version", "s3"),
+                    s3={"addressing_style": "path"},
+                    response_checksum_validation="when_required",
+                ),
             )
-            self._bucket = self._client.get_bucket(self.config["bucket"])
+            self._bucket = self.config["bucket"]
+            self._client.head_bucket(Bucket=self._bucket)
         except Exception:
             log("CephAdapter connect error",
                 params={log_const.KEY_NAME: log_const.HANDLED_EXCEPTION_VALUE},
@@ -40,19 +50,21 @@ class CephAdapter(DBAdapter):
 
     @property
     def _handled_exception(self):
-        return BotoServerError, BotoClientError
+        return ClientError, BotoCoreError
 
     @property
     def source(self):
         return self
 
     def _list_dir(self, path):
-        return [key.name for key in self._bucket.list(prefix=path)]
+        pages = self._client.get_paginator("list_objects").paginate(Bucket=self._bucket, Prefix=str(path))
+        return [item["Key"] for page in pages for item in page.get("Contents", [])]
 
     def _open(self, filename, mode, *args, **kwargs):
         io_config = {"filename": filename,
                      "mode": mode,
                      "bucket": self._bucket,
+                     "client": self._client,
                      "try_count": self.config.get("read_tries")}
         return CephIO(io_config)
 
@@ -68,9 +80,16 @@ class CephAdapter(DBAdapter):
         return filtered
 
     def _path_exists(self, path):
-        return bool(self._list_dir(path))
+        response = self._client.list_objects(Bucket=self._bucket, Prefix=str(path), MaxKeys=1)
+        return bool(response.get("Contents"))
 
     def _mtime(self, path):
-        key = self._bucket.get_key(path)
-        if key and key.last_modified:
-            return key.last_modified
+        try:
+            response = self._client.head_object(Bucket=self._bucket, Key=str(path))
+        except ClientError as error:
+            if error.response["Error"]["Code"] in {"404", "NoSuchKey", "NotFound"}:
+                return None
+            raise
+        modified = response.get("LastModified")
+        if modified is not None:
+            return format_datetime(modified.astimezone(timezone.utc), usegmt=True)

@@ -15,6 +15,7 @@ from core.repositories.file_repository import UpdatableFileRepository, FileRepos
 from core.repositories.secret_file_repository import SecretUpdatableFileRepository
 from core.utils.singleton import SingletonOneInstance
 from smart_kit.configs import get_app_config
+from smart_kit.compatibility.asyncio import get_or_create_event_loop
 
 
 class Version:
@@ -63,7 +64,7 @@ class Settings(BaseConfig, metaclass=SingletonOneInstance):
         self.secret_path = kwargs.get("secret_path")
         self.app_name = kwargs.get("app_name")
         self.adapters = {Settings.CephAdapterKey: CephAdapter, self.OSAdapterKey: OSAdapter}
-        self.loop = asyncio.get_event_loop()
+        self.loop = get_or_create_event_loop()
         self.repositories = self._load_base_repositories()
         self.repositories = self.override_repositories(self.repositories)
         self.init()

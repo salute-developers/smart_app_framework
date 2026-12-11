@@ -17,21 +17,25 @@ classifiers = [
 
 
 [tool.poetry.dependencies]
-python = ">=3.10,<3.12"
+python = ">=3.11,<3.15"
 aiohttp = ">=3.14.5"
-boto = "2.49.0"
+boto3 = "1.44.19"
 cachetools = "5.3.0"
 croniter = "1.3.7"
-dill = "0.3.6"
+dill = "0.4.1"
 ics = "0.6"
 Jinja2 = "3.1.6"
-keras = {version = "2.12.0", optional = true}
+keras = {version = "2.12.0", python = "<3.12", optional = true}
 nltk = "3.10.4"
-numpy = "1.23.5"
+# Keep the existing NumPy ABI for TensorFlow 2.12 and serialized models on Python 3.11.
+numpy = [
+    {version = "1.23.5", python = "<3.12"},
+    {version = "2.4.6", python = ">=3.12"},
+]
 objgraph = "3.4.1"
 prometheus-client = "0.11.0"
 psutil = "5.9.4"
-pyignite = "0.6.1"
+pygridgain = "1.7.0"
 pymorphy2 = "0.8"
 pymorphy2_dicts = "2.4.393442.3710985"
 python-dateutil = "2.7.3"
@@ -39,21 +43,18 @@ python-json-logger = "0.1.11"
 PyYAML = "6.0.4"
 requests = ">=2.34.2"
 rusenttokenize = "0.0.5"
-scikit-learn = [
-    {version = "1.1.2", python = "<3.11", optional = true},
-    {version = "1.2.0", python = "3.11.*", optional = true},
-]
+scikit-learn = {version = "1.2.0", python = "3.11.*", optional = true}
 setuptools = ">=84.2.1"
 tabulate = "0.9.0"
 tensorflow = [
-    {version = "2.12.0", markers = "sys_platform == 'darwin' and platform_machine == 'x86_64'", optional = true},
-    {version = "2.12.0", markers = "sys_platform == 'linux' and platform_machine == 'x86_64'", optional = true},
+    {version = "2.12.0", python = "<3.12", markers = "sys_platform == 'darwin' and platform_machine == 'x86_64'", optional = true},
+    {version = "2.12.0", python = "<3.12", markers = "sys_platform == 'linux' and platform_machine == 'x86_64'", optional = true},
 ]
-tensorflow-macos = {version = "2.12.0", markers = "sys_platform == 'darwin' and platform_machine == 'arm64'", optional = true}
-tensorflow-aarch64 = {version = "2.12.0", markers = "sys_platform == 'linux' and platform_machine == 'aarch64'", optional = true}
+tensorflow-macos = {version = "2.12.0", python = "<3.12", markers = "sys_platform == 'darwin' and platform_machine == 'arm64'", optional = true}
+tensorflow-aarch64 = {version = "2.12.0", python = "<3.12", markers = "sys_platform == 'linux' and platform_machine == 'aarch64'", optional = true}
 timeout-decorator = "0.4.1"
 tqdm = ">=4.66.3"
-freezegun = "1.1.0"
+freezegun = "1.5.5"
 lxml = "6.1.3"
 twisted = "26.10.0"
 urllib3 = ">=2.7.0"
@@ -68,10 +69,10 @@ kafka-python = "2.3.2"
 ml = ["keras", "scikit-learn", "tensorflow", "tensorflow-macos", "tensorflow-aarch64"]
 
 [tool.poetry.group.dev.dependencies]
-flake8 = "6.0.0"
-taskipy = "1.10.3"
-black = "22.12.0"
-pydantic = "2.10.3"
+flake8 = "7.4.0"
+taskipy = "1.14.1"
+black = "26.10.1"
+pydantic = "2.14.4"
 
 [tool.taskipy.tasks]
 lint = "flake8 . --max-line-length=120 --ignore W504,W605,F401 --exclude=smart_kit/utils/SmartAppToMessage_pb2.py"

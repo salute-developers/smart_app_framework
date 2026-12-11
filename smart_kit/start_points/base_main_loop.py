@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-import asyncio
 import signal
 
 import scenarios.logging.logger_constants as log_const
@@ -38,7 +37,7 @@ class BaseMainLoop:
         try:
             signal.signal(signal.SIGINT, self.stop)
             signal.signal(signal.SIGTERM, self.stop)
-            self.loop = asyncio.get_event_loop()
+            self.loop = settings.loop
             self.settings = settings
             self.app_name = self.settings.app_name
             self.model: SmartAppModel = model

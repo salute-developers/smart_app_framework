@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 
 import dill
 
@@ -32,8 +33,13 @@ class ReadBookOrNotClassifier:
         return probability_answer
 
 
-py_version = sys.version_info
-py_suffix = f"_py{py_version.major}{py_version.minor}"
+def main():
+    py_version = sys.version_info
+    py_suffix = f"_py{py_version.major}{py_version.minor}"
+    filename = Path(__file__).with_name(f"ReadBookOrNotClassifier{py_suffix}.pkl")
+    with filename.open("wb") as fd:
+        dill.dump(ReadBookOrNotClassifier(), fd, recurse=True)
 
-with open(f"ReadBookOrNotClassifier{py_suffix}.pkl", "wb+") as fd:
-    dill.dump(ReadBookOrNotClassifier(), fd)
+
+if __name__ == "__main__":
+    main()
