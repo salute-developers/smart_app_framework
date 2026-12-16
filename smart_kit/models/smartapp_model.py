@@ -8,7 +8,6 @@ from core.message.from_message import SmartAppFromMessage
 from core.utils.exception_handlers import exc_handler
 
 import scenarios.logging.logger_constants as log_const
-from nlpf_statemachine.models import PronounceTextType
 from scenarios.user.user_model import User
 from smart_kit.handlers.handle_close_app import HandlerCloseApp
 from smart_kit.handlers.handle_fallback import FallbackHandlerRespond
@@ -25,29 +24,7 @@ from smart_kit.handlers.handle_server_action import HandlerServerAction
 from smart_kit.resources import SmartAppResources
 from smart_kit.utils import get_callback_action_params, set_debug_info
 from core.monitoring.monitoring import monitoring
-
-
-def ensure_speak(text: str) -> str:
-    """Гарантирует наличие корневого тега <speak> у SSML-текста (идемпотентно)."""
-    if text and not text.lstrip().startswith("<speak>"):
-        return f"<speak>{text}</speak>"
-    return text
-
-
-def ensure_speak_payload(payload: dict) -> None:
-    """Оборачивает pronounceText в <speak>, если ответ помечен как SSML, но тегов нет.
-
-    Без корневого тега SmartSpeech падает с "XML parse error: Start tag expected".
-    """
-    if not payload:
-        return
-    pronounce_text = payload.get("pronounceText")
-    if (
-            payload.get("pronounceTextType") == PronounceTextType.SSML
-            and isinstance(pronounce_text, str)
-            and pronounce_text
-    ):
-        payload["pronounceText"] = ensure_speak(pronounce_text)
+from smart_kit.utils.ensure_speak import ensure_speak_payload
 
 
 class SmartAppModel:

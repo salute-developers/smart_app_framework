@@ -1,16 +1,13 @@
 from core.basic_models.actions.basic_actions import actions
 from core.logging.logger_utils import log
+from core.text_preprocessing.preprocessing_result import TextPreprocessingResult
 from scenarios.logging import logger_constants as log_const
 from smart_kit.handlers.handle_respond import HandlerRespond
 
 
 class FallbackHandlerRespond(HandlerRespond):
-    """HandlerRespond с fallback к actions registry."""
 
     async def run(self, payload, user):
-        from core.text_preprocessing.preprocessing_result import \
-            TextPreprocessingResult
-
         # Сначала пытаемся запустить как обычно
         try:
             return await super().run(payload, user)
