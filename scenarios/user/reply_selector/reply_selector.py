@@ -24,8 +24,8 @@ class ReplySelector:
         self.user_gender: str = self.get_user_gender()
         self.character_gender: str = str(user.message.payload.get("character", {}).get("gender") or "")
         self.character_key: str = str(
-            (user.message.payload.get("character", {}).get("name") or False)
-            or (user.variables.get(CHARACTER, {}).get("name") or DEFAULT_CHARACTER_NAME)
+            (user.message.payload.get("character", {}).get("name") or False) or
+            (user.variables.get(CHARACTER, {}).get("name") or DEFAULT_CHARACTER_NAME)
         )
         self.appeal: str = str(
             (user.message.payload.get("assistant_settings", {}).get("appeal") or "") or
