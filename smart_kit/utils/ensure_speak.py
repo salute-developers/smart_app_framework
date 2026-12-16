@@ -17,8 +17,8 @@ def ensure_speak_payload(payload: dict) -> None:
         return
     pronounce_text = payload.get("pronounceText")
     if (
-            payload.get("pronounceTextType") == PronounceTextType.SSML
-            and isinstance(pronounce_text, str)
-            and pronounce_text
+            payload.get("pronounceTextType") == PronounceTextType.SSML and
+            isinstance(pronounce_text, str) and
+            pronounce_text
     ):
         payload["pronounceText"] = ensure_speak(pronounce_text)

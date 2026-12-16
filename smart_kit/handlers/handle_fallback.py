@@ -11,7 +11,7 @@ class FallbackHandlerRespond(HandlerRespond):
         # Сначала пытаемся запустить как обычно
         try:
             return await super().run(payload, user)
-        except KeyError as e:
+        except KeyError:
             action_name = self.get_action_name(payload, user)
             # Fallback: ищем в actions registry и запускаем напрямую
             action_cls = actions.get(action_name)
