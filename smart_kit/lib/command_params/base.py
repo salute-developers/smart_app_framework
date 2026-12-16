@@ -5,9 +5,8 @@ from pydantic import BaseModel
 from core.names.field import AUTO_LISTENING, FINISHED, INTENT, ITEMS, PRONOUNCE_TEXT, SERVER_ACTION, SYSTEM_NAME, \
     PROJECT_ID
 from scenarios.user.user_model import User
-from smart_kit.names.field_names import ACTIVATE_APP_INFO, APPLICATION_SSML, CONSUMER, DIRECT_ANSWER_TO_USER, \
-    EXPAND_POLICY, \
-    FUNCTION_RESULT, IR_HINTS, LED_DISPLAY, MEMORY, PRONOUNCE_TEXT_TYPE, REACTIVITY_CONTENT, ROOT_NODES, SEQUENCE, \
+from core.names.field import ACTIVATE_APP_INFO, APPLICATION_SSML, CONSUMER, DIRECT_ANSWER_TO_USER, \
+    EXPAND_POLICY, FUNCTION_RESULT, IR_HINTS, LED_DISPLAY, PRONOUNCE_TEXT_TYPE, REACTIVITY_CONTENT, SEQUENCE, \
     SKILL_REACTIVITY_CONTENT, SUGGESTIONS, APP_INFO
 from smart_kit.lib.json import bubble_json, server_action_json, smart_app_data_json
 
@@ -20,8 +19,6 @@ class CommandParams:
         "finished",
         "auto_listening",
         "server_action",
-        "memory",
-        "root_nodes",
         "consumer",
         "expand_policy",
         "ir_hints",
@@ -44,8 +41,6 @@ class CommandParams:
         self.finished = items.get(FINISHED)
         self.auto_listening = items.get(AUTO_LISTENING)
         self.server_action = items.get(SERVER_ACTION, {})
-        self.memory = items.get(MEMORY, [])
-        self.root_nodes = items.get(ROOT_NODES, [])
         self.consumer = items.get(CONSUMER, [])
         self.expand_policy = items.get(EXPAND_POLICY)
         self.ir_hints = items.get(IR_HINTS, [])
@@ -173,13 +168,10 @@ class CommandParams:
             return
         raise ValueError(f"Wrong add led item {item}")
 
-    def set_memory(self, data: dict) -> None:
-        self.memory[0]["partitionData"][0]["action"]["params"]["data"] = json.dumps(data)
-
     def add_smart_app_data(self, body: Dict[str, Any]) -> None:
         self.items.append(smart_app_data_json(body))
 
-    def add_led_sequence(self, sequence:  List[Dict]) -> None:
+    def add_led_sequence(self, sequence: List[Dict]) -> None:
         for sequence_item in sequence:
             self.add_led_item(sequence_item)
 
@@ -243,10 +235,6 @@ class CommandParams:
             result[AUTO_LISTENING] = self.auto_listening
         if self.server_action:
             result[SERVER_ACTION] = self.server_action
-        if self.memory:
-            result[MEMORY] = self.memory
-        if self.root_nodes:
-            result[ROOT_NODES] = self.root_nodes
         if self.consumer:
             result[CONSUMER] = self.consumer
         if self.expand_policy:

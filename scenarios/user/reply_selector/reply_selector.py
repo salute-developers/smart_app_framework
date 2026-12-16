@@ -5,13 +5,10 @@ from core.model.base_user import BaseUser as User
 from core.unified_template.unified_template import UnifiedTemplate
 from smart_kit.names.static_variables import ASSISTANT_SETTINGS, CHARACTER
 
-
 DEFAULT_CHARACTER_NAME = "Сбер"
 
 
 class ReplySelector:
-    """Select replies with optional shared indices and runtime parameters."""
-
     __gender_male = ["1", "male", "м"]
 
     def get_user_gender(self) -> str:
