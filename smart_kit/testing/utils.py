@@ -44,11 +44,8 @@ class TypeCastByAnnotation:
         return res
 
     def __setattr__(self, key: str, value):
-        if key in self.__annotations__:
-            _type = self.__annotations__[key]
-            _type = TYPECAST_MAP.get(_type, as_is)
-        else:
-            _type = as_is
+        _type = getattr(type(self), "__annotations__", {}).get(key)
+        _type = TYPECAST_MAP.get(_type, as_is)
         value = _type(value)
 
         return super().__setattr__(key, value)
