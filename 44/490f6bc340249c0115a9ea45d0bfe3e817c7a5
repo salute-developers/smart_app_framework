@@ -1,0 +1,19 @@
+smart_kit/testing/utils.py
+  s_fa3f53ddb396bf::t_97abe59653e799 47-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5-gigacode.4",
+  "base_commit_sha": "44490f6bc340249c0115a9ea45d0bfe3e817c7a5",
+  "prompts": {},
+  "sessions": {
+    "s_fa3f53ddb396bf": {
+      "agent_id": {
+        "tool": "gigacode_cli_agent",
+        "id": "5078f5f1-8e1b-4a65-988e-06769476e51f",
+        "model": "DeepSeek-V4.1-Flash-1214"
+      },
+      "human_author": "Тищенко Степан Александрович <SAleksTishchenko@sberbank.ru>"
+    }
+  }
+}
