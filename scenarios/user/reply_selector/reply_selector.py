@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Tuple, Union
 
 from core.model.base_user import BaseUser as User
 from core.unified_template.unified_template import UnifiedTemplate
-from smart_kit.names.static_variables import ASSISTANT_SETTINGS, CHARACTER
+from core.names.field import ASSISTANT_SETTINGS, CHARACTER
 
 DEFAULT_CHARACTER_NAME = "Сбер"
 
