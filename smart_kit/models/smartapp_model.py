@@ -10,7 +10,6 @@ from core.utils.exception_handlers import exc_handler
 import scenarios.logging.logger_constants as log_const
 from scenarios.user.user_model import User
 from smart_kit.handlers.handle_close_app import HandlerCloseApp
-from smart_kit.handlers.handle_fallback import FallbackHandlerRespond
 from smart_kit.handlers.handle_take_runtime_permissions import HandlerTakeRuntimePermissions
 from smart_kit.handlers.handler_base import HandlerBase
 from smart_kit.handlers.handler_take_profile_data import HandlerTakeProfileData
@@ -58,13 +57,6 @@ class SmartAppModel:
             for message_name, action_name in self.resources.get("responses", {}).items()
         })
         self.init_additional_handlers()
-
-        for message_name, handler in list(self._handlers.items()):
-            if message_name != SERVER_ACTION and isinstance(handler,
-                                                            HandlerRespond):
-                self._handlers[message_name] = FallbackHandlerRespond(
-                    self.app_name, action_name=handler._action_name
-                )
 
         log(
             f"{self.__class__.__name__}.__init__ finished.", params={log_const.KEY_NAME: log_const.STARTUP_VALUE}
