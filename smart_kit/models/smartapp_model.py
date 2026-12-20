@@ -14,7 +14,7 @@ from smart_kit.handlers.handle_take_runtime_permissions import HandlerTakeRuntim
 from smart_kit.handlers.handler_base import HandlerBase
 from smart_kit.handlers.handler_take_profile_data import HandlerTakeProfileData
 from smart_kit.names.message_names import MESSAGE_TO_SKILL, LOCAL_TIMEOUT, RUN_APP, SERVER_ACTION, CLOSE_APP, \
-    TAKE_PROFILE_DATA, TAKE_RUNTIME_PERMISSIONS
+    TAKE_PROFILE_DATA, TAKE_RUNTIME_PERMISSIONS, ANSWER_TO_USER
 from smart_kit.handlers.handler_run_app import HandlerRunApp
 from smart_kit.handlers.handle_respond import HandlerRespond
 from smart_kit.handlers.handler_text import HandlerText
@@ -23,6 +23,7 @@ from smart_kit.handlers.handle_server_action import HandlerServerAction
 from smart_kit.resources import SmartAppResources
 from smart_kit.utils import get_callback_action_params, set_debug_info
 from core.monitoring.monitoring import monitoring
+from smart_kit.utils.ensure_speak import ensure_speak_payload
 
 
 class SmartAppModel:
@@ -83,7 +84,16 @@ class SmartAppModel:
             log("Error in loading user data", user, level="ERROR", exc_info=True)
             raise Exception("Error in loading user data")
 
+        self._ensure_ssml_pronounce(commands)
         return commands
+
+    @staticmethod
+    def _ensure_ssml_pronounce(commands):
+        """Единая точка: любой ANSWER_TO_USER с pronounceTextType=application/ssml
+        обязан иметь корневой тег <speak>, иначе SmartSpeech не сможет синтезировать речь."""
+        for command in commands or []:
+            if command.name == ANSWER_TO_USER:
+                ensure_speak_payload(command.payload)
 
     async def on_answer_error(self, message, user):
         user.do_not_save = True
