@@ -19,8 +19,7 @@ from smart_kit.message.smartapp_to_message import SmartAppToMessage
 from smart_kit.names.message_names import SERVER_ACTION
 from smart_kit.request.kafka_request import SmartKitKafkaRequest
 from smart_kit.testing.local import BaseCLInterface
-from smart_kit.testing.smartapp_model import FallbackHandlerRespond, \
-    SmartAppModel
+from smart_kit.models.smartapp_model import SmartAppModel
 from smart_kit.testing.utils import Settings, BaseEnvironment
 from smart_kit.utils.diff import Diff
 
