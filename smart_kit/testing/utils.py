@@ -1,3 +1,4 @@
+import inspect
 import json
 import logging
 import types
@@ -44,7 +45,10 @@ class TypeCastByAnnotation:
         return res
 
     def __setattr__(self, key: str, value):
-        _type = getattr(type(self), "__annotations__", {}).get(key)
+        annotations = {}
+        for cls in reversed(type(self).__mro__):
+            annotations.update(inspect.get_annotations(cls))
+        _type = annotations.get(key)
         _type = TYPECAST_MAP.get(_type, as_is)
         value = _type(value)
 
