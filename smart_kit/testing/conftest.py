@@ -213,17 +213,6 @@ def get_app_model():  # нужно для ускорения каждого те
         custom_settings=custom_settings
     )
 
-    # Patch handlers to use FallbackHandlerRespond for actions in registry
-    for message_name, handler in list(smart_app_model._handlers.items()):
-        if message_name != SERVER_ACTION and isinstance(handler,
-                                                        HandlerRespond):
-            action_name = handler._action_name
-            if action_name in actions:
-                smart_app_model._handlers[
-                    message_name] = FallbackHandlerRespond(
-                    smart_app_model.app_name, action_name=action_name
-                )
-
     return smart_app_model
 
 
