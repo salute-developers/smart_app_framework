@@ -19,8 +19,7 @@ from smart_kit.message.smartapp_to_message import SmartAppToMessage
 from smart_kit.names.message_names import SERVER_ACTION
 from smart_kit.request.kafka_request import SmartKitKafkaRequest
 from smart_kit.testing.local import BaseCLInterface
-from smart_kit.testing.smartapp_model import FallbackHandlerRespond, \
-    SmartAppModel
+from smart_kit.models.smartapp_model import SmartAppModel
 from smart_kit.testing.utils import Settings, BaseEnvironment
 from smart_kit.utils.diff import Diff
 
@@ -213,17 +212,6 @@ def get_app_model():  # нужно для ускорения каждого те
         dialogue_manager_cls=app_config.DIALOGUE_MANAGER,
         custom_settings=custom_settings
     )
-
-    # Patch handlers to use FallbackHandlerRespond for actions in registry
-    for message_name, handler in list(smart_app_model._handlers.items()):
-        if message_name != SERVER_ACTION and isinstance(handler,
-                                                        HandlerRespond):
-            action_name = handler._action_name
-            if action_name in actions:
-                smart_app_model._handlers[
-                    message_name] = FallbackHandlerRespond(
-                    smart_app_model.app_name, action_name=action_name
-                )
 
     return smart_app_model
 
